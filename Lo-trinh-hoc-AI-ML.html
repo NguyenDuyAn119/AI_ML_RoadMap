@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lộ trình học AI/ML theo Dat's Notebook</title>
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#111418;--mute:#5b6470;--rule:#e3e6ea;--off:#c9ced6;--card:#f6f7f9;--hl:#eef4ff;--blue:#0a5cff;--green:#00a05a;--red:#e6261f;--amber:#b77a00}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0e1116;--ink:#eef1f5;--mute:#9aa4b1;--rule:#262c35;--off:#3a424e;--card:#161b22;--hl:#16233a;--blue:#4d8dff;--green:#2fc27d;--red:#ff5a52;--amber:#ffb400}}
+*{box-sizing:border-box;min-width:0}
+html,body{overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+a{color:inherit}
+.band{padding:clamp(20px,4vw,44px) max(5vw,14px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,5vw,46px);line-height:1.08;letter-spacing:-.02em;font-weight:800;margin:0 0 8px}
+h2{font-size:22px;margin:0 0 8px;line-height:1.25}
+.sub{color:var(--mute);margin:0;max-width:62ch}
+.top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:end}
+.now{border:2px solid var(--ink);border-radius:14px;padding:16px 18px;display:grid;gap:4px}
+.pct{font-size:clamp(40px,6vw,60px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.now small{color:var(--mute);font-size:14px;margin-top:4px}
+.big{font-weight:700;overflow-wrap:anywhere}
+.btn{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,input:focus-visible,summary:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--rule);border-radius:14px;max-width:100%}
+#msvg{display:block}
+#msvg text{font-family:Figtree,system-ui,"Segoe UI",Arial,sans-serif;fill:var(--ink)}
+#msvg .dim{fill:var(--mute)}
+#msvg .sn{font-size:13px;font-weight:700}
+#msvg .al{font-size:12px;font-weight:600}
+#msvg .pg{font-size:12px;fill:var(--mute)}
+#msvg .here{font-size:13px;font-weight:800}
+#msvg a{cursor:pointer}
+#msvg a:hover text{text-decoration:underline}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:22px;height:6px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.saved{font-size:14px;color:var(--mute)}
+details.st{border-top:1px solid var(--rule)}
+details.st>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0}
+details.st>summary::-webkit-details-marker{display:none}
+.dot{width:38px;height:38px;border-radius:50%;border:5px solid var(--c);background:var(--bg);display:grid;place-items:center;font-weight:800;font-size:14px}
+.st.done .dot{background:var(--c);color:#fff}
+.st.cur .dot{box-shadow:0 0 0 5px var(--hl)}
+.sname{font-weight:800;font-size:19px;line-height:1.25;overflow-wrap:anywhere}
+.meta{color:var(--mute);font-size:14px}
+.cnt{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600;display:grid;gap:4px;justify-items:end}
+.cnt-row{display:flex;align-items:center;gap:8px;font-size:13px}
+.pb{height:6px;width:110px;background:var(--rule);border-radius:3px;margin-top:6px;overflow:hidden}
+.cnt-row .pb{margin-top:0;width:96px}
+.pb b{display:block;height:100%;background:var(--c,var(--blue))}
+.pb.hr b{background:var(--green)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+.kpi{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:10px 12px}
+.kpi-lbl{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.03em}
+.kpi .pct{font-size:clamp(28px,4vw,42px);margin:2px 0}
+.kpi .pb{width:100%;height:7px;margin-top:6px}
+.ov{border:1px solid var(--rule);border-radius:14px;background:var(--card);padding:12px 16px}
+.ov>summary{cursor:pointer;font-weight:800;font-size:17px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;list-style:none}
+.ov>summary::-webkit-details-marker{display:none}
+.ov-sum{font-size:14px;font-weight:700;color:var(--green);font-variant-numeric:tabular-nums}
+.ov-wrap{overflow-x:auto;margin-top:12px}
+.ov-table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.ov-table th,.ov-table td{padding:8px 10px;border-top:1px solid var(--rule);text-align:left;white-space:nowrap}
+.ov-table thead th{border-top:none;color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+.ov-table tfoot td{font-weight:800;border-top:2px solid var(--ink);background:var(--bg)}
+.ov-link{text-decoration:none;font-weight:700;display:inline-flex;align-items:center;gap:7px}
+.ov-link:hover{text-decoration:underline}
+.ov-dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--c)}
+.ov-bar{display:inline-flex;align-items:center;gap:8px}
+.ov-bar .pb{width:76px;margin-top:0}
+.sec-stats{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:8px 12px;margin:0 0 12px;font-size:14px;display:flex;flex-wrap:wrap;gap:6px 14px;font-variant-numeric:tabular-nums}
+.lhour{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:13px}
+.hpill{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;background:var(--card);border:1px solid var(--rule);font-variant-numeric:tabular-nums;font-weight:600}
+.hpill.done{border-color:var(--green);color:var(--green)}
+.lpb{width:64px;height:5px;background:var(--rule);border-radius:3px;overflow:hidden}
+.lpb b{display:block;height:100%;background:var(--green)}
+.hin.err{border-color:#d33;outline:2px solid rgba(221,51,51,.25)}
+.hin{width:150px;min-height:32px;padding:4px 8px;border-radius:8px;border:1px solid var(--off);background:var(--bg);color:var(--ink);font:inherit;font-size:13px}
+.hbtn{min-height:32px;padding:4px 10px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.hbtn.ghost{background:transparent;color:var(--ink);border-color:var(--off);font-weight:600}
+.hbtn:hover{opacity:.88}
+.body{padding:0 0 18px 58px}
+.body p{margin:0 0 10px;max-width:80ch}
+.goals{margin:0 0 14px;padding-left:20px;max-width:80ch}
+.goals li{margin:2px 0}
+ul.ls{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+ul.ls li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;padding:8px;border-radius:8px}
+ul.ls li:hover{background:var(--card)}
+ul.ls li.nx{background:var(--hl)}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--c,var(--blue));cursor:pointer;margin:2px 0 0}
+.lt{font-weight:600;text-decoration:none;border-bottom:1px solid var(--off);overflow-wrap:anywhere}
+.lt:hover{border-color:currentColor}
+li.ok .lt{color:var(--mute);text-decoration:line-through}
+.ls .sum{display:block;font-size:14px;color:var(--mute);margin-top:2px}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:0 8px;margin-left:6px;vertical-align:middle;border:1px solid currentColor}
+.tag.bad{color:var(--red)}
+.tag.date{color:var(--green)}
+.arrow{margin:4px 0 14px 58px;border:2px dashed var(--off);border-radius:14px;padding:14px 16px;background:var(--card)}
+.arrow.on{border-style:solid;border-color:var(--green)}
+.arrow .ah{font-weight:800;font-size:16px;margin:0 0 6px}
+.arrow .ah span{color:var(--mute);font-weight:600}
+.arrow p{margin:0 0 8px;font-size:15px;max-width:85ch}
+.arrow ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.arrow li label{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;cursor:pointer;font-size:15px}
+.arrow li.ok span{color:var(--mute)}
+.goalbox{background:var(--ink);color:var(--bg);border-radius:14px;padding:20px 22px;margin-top:20px}
+.goalbox p{margin:0}
+.io{border-top:1px solid var(--rule);margin-top:24px;padding-top:16px}
+.io textarea{width:100%;min-height:110px;font:13px/1.4 ui-monospace,Consolas,monospace;padding:10px;border-radius:10px;border:1px solid var(--off);background:var(--card);color:var(--ink);resize:vertical}
+.msg{font-size:14px;color:var(--mute);margin-top:6px;min-height:1.4em}
+.note{font-size:14px;color:var(--mute);margin-top:16px}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.body{padding-left:0}.arrow{margin-left:0}details.st>summary{grid-template-columns:40px minmax(0,1fr)}.cnt{grid-column:2;text-align:left;justify-items:start}.kpis{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){.pulse{animation:pl 1.8s ease-in-out infinite}@keyframes pl{50%{opacity:.05}}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap top">
+  <div>
+    <h1>Lộ trình học AI/ML theo Dat's Notebook</h1>
+    <p class="sub">Đi theo đúng thứ tự gốc của sách: 12 mục là 12 trạm, cuối tuyến là đích. Giữa hai trạm có một mũi tên giải thích vì sao mục trước giúp cho mục sau, kèm vài câu tự kiểm tra. Tick bài nào xong thì tàu chạy tới đó, và nhập số giờ tự học ở từng bài để theo dõi tiến độ giờ song song. Trang chạy hoàn toàn trên máy bạn, không cần đăng nhập.</p>
+  </div>
+  <div class="now" aria-live="polite">
+    <div class="kpis">
+      <div class="kpi">
+        <div class="kpi-lbl">Tiến độ giờ học</div>
+        <div class="pct" id="hrPct">0%</div>
+        <small id="hrAll">0 / 271 giờ</small>
+        <div class="pb hr"><b id="hrBar" style="width:0%"></b></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">Tiến độ bài học</div>
+        <div class="pct" id="pct">0%</div>
+        <small id="cntAll">0 / 0 bài</small>
+        <div class="pb"><b id="lsBar" style="width:0%"></b></div>
+      </div>
+    </div>
+    <small id="hrRemain">Còn lại: 271 giờ · 0 / 0 câu tự kiểm tra</small>
+    <small>Bạn đang ở trạm</small>
+    <div class="big" id="curSt">–</div>
+    <small>Bài tiếp theo</small>
+    <div class="big" id="nxt">–</div>
+    <div class="row"><button class="btn" id="doneNext" type="button">Đánh dấu bài này xong</button></div>
+  </div>
+</div></header>
+
+<section class="band" style="padding-top:0;padding-bottom:16px" aria-label="Tổng hợp giờ học theo chương"><div class="wrap">
+  <details class="ov" id="ovBox" open>
+    <summary><span>Tổng hợp giờ &amp; tiến độ 12 chương</span><span class="ov-sum" id="ovSum">0 / 271 giờ (0%)</span></summary>
+    <div class="ov-wrap">
+      <table class="ov-table">
+        <thead><tr><th>Trạm / Chương</th><th>Bài học</th><th>Giờ đã học</th><th>Còn lại</th><th>% giờ chương</th></tr></thead>
+        <tbody id="ovBody"></tbody>
+        <tfoot id="ovFoot"></tfoot>
+      </table>
+    </div>
+  </details>
+</div></section>
+
+<section class="band" style="padding-top:0" aria-label="Sơ đồ tuyến học"><div class="wrap">
+  <div class="scroll" id="scroll"><svg id="msvg" role="img" aria-label="Sơ đồ tuyến học: 12 trạm và đích"></svg></div>
+  <div class="legend"><span><i style="background:var(--blue)"></i>Theory</span><span><i style="background:var(--green)"></i>Tools</span><span><i style="background:var(--red)"></i>Blogs</span><span>Mũi tên đậm: đã học xong trạm trước. Bấm tên trạm hoặc mũi tên để xem chi tiết.</span></div>
+</div></section>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+  <div class="row" style="justify-content:space-between;margin:0 0 8px"><h2 style="margin:0">Các trạm theo thứ tự sách</h2><span class="saved" id="saved">Tiến độ được lưu trên trình duyệt này</span></div>
+  <div id="list"></div>
+  <div class="goalbox">
+    <h2>Đích: hoàn thành toàn bộ sách</h2>
+    <p id="goalTxt">Học xong tất cả bài của 12 mục là tới đích.</p>
+  </div>
+
+  <section class="io" aria-labelledby="ioh">
+    <h2 id="ioh">Chuyển tiến độ sang trình duyệt khác</h2>
+    <p class="note" style="margin-top:0">Bấm "Xuất tiến độ", sao chép nội dung trong ô, rồi mở trang này ở trình duyệt khác, dán vào ô và bấm "Nhập tiến độ". Nhập sẽ thay toàn bộ tiến độ hiện tại bằng nội dung đã dán.</p>
+    <textarea id="io" spellcheck="false" aria-label="Nội dung tiến độ dạng JSON"></textarea>
+    <div class="row"><button class="btn ghost" type="button" id="btnExport">Xuất tiến độ</button><button class="btn ghost" type="button" id="btnImport">Nhập tiến độ</button></div>
+    <div class="msg" id="ioMsg" aria-live="polite"></div>
+  </section>
+  <p class="note">Tên bài giữ nguyên như trong sách. Phần tóm tắt tiếng Việt, mục tiêu, số giờ ước tính và các mũi tên là phần biên soạn thêm, không có trong sách; những câu có nhãn [Suy luận] là suy đoán từ tiêu đề vì trang chưa có nội dung.</p>
+</div></main>
+
+<script id="data" type="application/json">
+{"sections":[{"idx":1,"name":"Theory · 1. Mathematics","summary_vi":"Mục Toán cung cấp nền tảng toán cho Machine Learning: đại số tuyến tính với NumPy, đạo hàm và tối ưu (gradient descent, hàm kích hoạt, hàm mất mát), và thống kê mô tả/suy luận. Hai bài Information Theory và Graph Theory hiện chỉ có tiêu đề, chưa có nội dung (theo lần mở trang này).","goals_vi":["Sau mục này bạn làm được: tạo và thao tác vector, ma trận bằng NumPy (nhân ma trận, nghịch đảo, giải hệ phương trình tuyến tính).","Sau mục này bạn làm được: giải thích trị riêng/vector riêng, hạng ma trận và chọn độ đo khoảng cách phù hợp (Euclidean, cosine, Manhattan...).","Sau mục này bạn làm được: tính đạo hàm, hiểu ma trận Jacobian/Hessian và so sánh các hàm kích hoạt, hàm mất mát thường dùng.","Sau mục này bạn làm được: mô tả cách gradient descent và các bộ tối ưu (Momentum, RMSprop, Adam...) hoạt động.","Sau mục này bạn làm được: dùng thống kê mô tả để tóm tắt dữ liệu và hiểu mục đích của kiểm định giả thuyết."],"est_hours":31.5,"lessons":[{"title":"1.1. Linear Algebra","est_hours":8.75,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/1_mathematics/1_Linear_algebra.html","url_status":"ok","summary_vi":"Bài học về vector và ma trận trong NumPy: tạo, biến đổi, nhân ma trận, nghịch đảo, trị riêng/vector riêng, trực giao (Gram-Schmidt), hạng ma trận, các độ đo khoảng cách và tương quan/hiệp phương sai.","summary_source":"read_page"},{"title":"1.2. Calculus and Optimization","est_hours":11.25,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/1_mathematics/2_Calculus_and_optimization.html","url_status":"ok","summary_vi":"Bài học về đạo hàm, ma trận Jacobian/Hessian, các hàm kích hoạt, hàm mất mát (Cross Entropy, Focal), điểm dừng/điểm yên ngựa, gradient descent với các bộ tối ưu (Momentum, Adagrad, RMSprop, Adam...) và regularization trong mạng nơ-ron.","summary_source":"read_page"},{"title":"1.3. Distribution and Statistic","est_hours":7.5,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/1_mathematics/3_Distribution_and_statistic.html","url_status":"ok","summary_vi":"Bài học giới thiệu thống kê mô tả (trung bình, trung vị, phương sai, độ lệch, độ nhọn, tương quan...) và thống kê suy luận (kiểm định giả thuyết) phục vụ EDA.","summary_source":"read_page"},{"title":"1.4. Information Theory","est_hours":2.0,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/1_mathematics/4_Information_theory.html","url_status":"ok","summary_vi":"Link mở được nhưng trang hiện chỉ có tiêu đề, chưa có nội dung; [Suy luận] theo tiêu đề, bài dự kiến nói về lý thuyết thông tin (entropy, cross-entropy, KL divergence).","summary_source":"read_page"},{"title":"1.5. Graph Theory","est_hours":2.0,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/1_mathematics/5_Graph_theory.html","url_status":"ok","summary_vi":"Link mở được nhưng trang hiện chỉ có tiêu đề, chưa có nội dung; [Suy luận] theo tiêu đề, bài dự kiến nói về lý thuyết đồ thị (đỉnh, cạnh, duyệt đồ thị).","summary_source":"read_page"}]},{"idx":2,"name":"Theory · 2. Data Processing","summary_vi":"Mục này đi qua toàn bộ quy trình xử lý dữ liệu trước khi mô hình hóa: phân tích khám phá (EDA) và thống kê, kỹ thuật đặc trưng, xử lý dữ liệu mất cân bằng, chọn và giảm chiều đặc trưng. Phần sau trình bày các độ đo đánh giá mô hình (phân loại, hồi quy, hệ gợi ý) và cách giám sát mô hình sau khi triển khai.","goals_vi":["Sau mục này bạn làm được: đọc dữ liệu, làm EDA, tính thống kê mô tả, khoảng tin cậy và chạy kiểm định giả thuyết (t-test, chi-square, ANOVA).","Sau mục này bạn làm được: xử lý giá trị thiếu, mã hóa biến phân loại, biến đổi, rời rạc hóa, xử lý ngoại lai và chuẩn hóa đặc trưng bằng pandas, scikit-learn và feature-engine.","Sau mục này bạn làm được: xử lý dữ liệu mất cân bằng bằng lấy mẫu lại, cost-sensitive và ensemble.","Sau mục này bạn làm được: chọn đặc trưng (filter, wrapper, embedded, hybrid) và giảm chiều bằng SVD, PCA, LDA.","Sau mục này bạn làm được: chọn độ đo đánh giá phù hợp cho bài toán phân loại, hồi quy, hệ gợi ý và nắm các mức giám sát mô hình trong MLOps."],"est_hours":65.0,"lessons":[{"title":"2.1.1. Data Analyst Process","est_hours":1.25,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/2_data_processing/1_explore_data_analysis/1_data_analysis_process.html","url_status":"ok","summary_source":"read_page","summary_vi":"Tổng quan quy trình phân tích dữ liệu: từ phân tích bài toán nghiệp vụ, xác định đầu vào/đầu ra mô hình đến khám phá dữ liệu và thống kê mô tả."},{"title":"2.1.2. Read Datasets","est_hours":1.25,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/2_data_processing/1_explore_data_analysis/2_read_datasets.html","url_status":"ok","summary_source":"read_page","summary_vi":"Cách đọc bộ dữ liệu vào DataFrame bằng pandas (và PySpark) để chuẩn bị cho phân tích."},{"title":"2.1.3. Explore Data","est_hours":1.25,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/2_data_processing/1_explore_data_analysis/3_explore_data.html","url_status":"ok","summary_source":"read_page","summary_vi":"Khám phá dữ liệu bằng báo cáo thống kê tự động (customized report, Dataprep, SQL cho dữ liệu lớn) và xem phân phối, tương quan."},{"title":"2.1.4. Description Statistic","est_hours":2.0,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/2_data_processing/1_explore_data_analysis/4_description_statistic.html","url_status":"ok","summary_source":"read_page","summary_vi":"Thống kê mô tả theo từng loại biến (định danh, thứ bậc, số) bằng pandas describe và các phép tính tương tự."},{"title":"2.1.5. Inferential Statistic","est_hours":2.0,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/2_data_processing/1_explore_data_analysis/5_inferential_statistic.html","url_status":"ok","summary_source":"read_page","summary_vi":"Thống kê suy luận: sai số chuẩn và cách tính khoảng tin cậy."},{"title":"2.1.6. Hypothesis Testing","est_hours":3.25,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/2_data_processing/1_explore_data_analysis/6_hypothesis_testing.html","url_status":"ok","summary_source":"read_page","summary_vi":"Kiểm định giả thuyết thống kê với t-test/z-test, so sánh hai quần thể và kiểm định Chi-Square."},{"title":"2.1.7. ANOVA","est_hours":2.5,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/2_data_processing/1_explore_data_analysis/7_anova.html","url_status":"ok","summary_source":"read_page","summary_vi":"Phân tích phương sai ANOVA: các giả định, công thức SST/SSW/SSB, thống kê F và ví dụ đánh giá phim."},{"title":"2.2.1. Customize Transformer","est_hours":2.0,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/2_data_processing/2_feature_engineering/01_customize_transform_function.html","url_status":"ok","summary_source":"read_page","summary_vi":"Tự viết bộ biến đổi trong scikit-learn bằng FunctionTransformer, lớp transformer riêng và bộ chọn cột tùy chỉnh."},{"title":"2.2.2. Feature Extraction","est_hours":3.25,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/2_data_processing/2_feature_engineering/02_feature_extraction.html","url_status":"ok","summary_source":"read_page","summary_vi":"Trích xuất đặc trưng từ văn bản (Bag-of-words, n-gram, TF-IDF, Word2vec), từ ảnh và từ dữ liệu khu vực."},{"title":"2.2.3. Variable Overview","est_hours":0.75,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/2_data_processing/2_feature_engineering/03_variable_overview.html","url_status":"ok","summary_source":"read_page","summary_vi":"Tổng quan biến: tự phát hiện kiểu dữ liệu của cột và xem tương quan giữa các biến."},{"title":"2.2.4. Missing Imputation","est_hours":2.0,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/2_data_processing/2_feature_engineering/04_missing_imputation.html","url_status":"ok","summary_source":"read_page","summary_vi":"Xử lý giá trị thiếu: bỏ dòng thiếu, điền mean/median (theo nhóm), điền giá trị tùy ý bằng pandas, sklearn và feature-engine."},{"title":"2.2.5. Categorical Encoding","est_hours":2.5,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/2_data_processing/2_feature_engineering/05_categorical_encoding.html","url_status":"ok","summary_source":"read_page","summary_vi":"Mã hóa biến phân loại: one-hot (kể cả cho nhãn hiếm), label/ordinal encoding, count/frequency encoding và các kỹ thuật liên quan."},{"title":"2.2.6. Feature Transformation","est_hours":2.0,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/2_data_processing/2_feature_engineering/06_feature_transformation.html","url_status":"ok","summary_source":"read_page","summary_vi":"Biến đổi phân phối đặc trưng bằng log, nghịch đảo, bình phương, căn bậc hai, arcsin, power và Box-Cox."},{"title":"2.2.7. Discretisation","est_hours":1.25,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/2_data_processing/2_feature_engineering/07_discretisation.html","url_status":"ok","summary_source":"read_page","summary_vi":"Rời rạc hóa biến liên tục theo khoảng đều, tần suất đều, K-means, cây quyết định và kiến thức nghiệp vụ."},{"title":"2.2.8. Outliers Handling","est_hours":3.25,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/2_data_processing/2_feature_engineering/08_outliers_handling.html","url_status":"ok","summary_source":"read_page","summary_vi":"Phát hiện và xử lý ngoại lai bằng Z-score, IQR, LOF, Isolation Forest, Elliptic Envelope và One-Class SVM."},{"title":"2.2.9. Feature Scaling","est_hours":2.0,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/2_data_processing/2_feature_engineering/09_feature_scaling.html","url_status":"ok","summary_source":"read_page","summary_vi":"Các cách co giãn đặc trưng: Standardization, Mean Normalisation, MinMax, MaxAbs, Robust Scaling và Unit Norm."},{"title":"2.2.10. Feature Selection","est_hours":1.25,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/2_data_processing/2_feature_engineering/10_feature_selection.html","url_status":"ok","summary_source":"read_page","summary_vi":"Giới thiệu chọn đặc trưng theo ba hướng: phương pháp thống kê, dùng mô hình và dùng tìm kiếm."},{"title":"2.3.1. Data-Level Approaches","est_hours":2.0,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/2_data_processing/3_imbalance_data_handling/01_data_level_approaches.html","url_status":"ok","summary_source":"read_page","summary_vi":"Xử lý dữ liệu mất cân bằng ở mức dữ liệu bằng undersampling (Random, CNN, Tomek Links, ENN...) và các kỹ thuật lấy mẫu lại khác."},{"title":"2.3.2. Cost Sensitive Approaches","est_hours":1.25,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/2_data_processing/3_imbalance_data_handling/02_cost_sensitive_approaches.html","url_status":"ok","summary_source":"read_page","summary_vi":"Xử lý mất cân bằng bằng cách gán chi phí lỗi khác nhau cho từng lớp (BasicCost, MetaCost)."},{"title":"2.3.3. Ensemble Approaches","est_hours":2.0,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/2_data_processing/3_imbalance_data_handling/03_ensemble_approaches.html","url_status":"ok","summary_source":"read_page","summary_vi":"Dùng ensemble dạng bagging, boosting và hybrid để xử lý dữ liệu mất cân bằng."},{"title":"2.4.1. Filter Methods","est_hours":1.25,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/2_data_processing/4_feature_selection_and_decomposition/01_filter_methods.html","url_status":"ok","summary_source":"read_page","summary_vi":"Chọn đặc trưng kiểu lọc: loại đặc trưng hằng, gần hằng, trùng lặp và tương quan cao."},{"title":"2.4.2. Wrapper Methods","est_hours":1.25,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/2_data_processing/4_feature_selection_and_decomposition/02_wrapper_methods.html","url_status":"ok","summary_source":"read_page","summary_vi":"Chọn đặc trưng kiểu wrapper: step-forward, step-backward và tìm kiếm vét cạn (exhaustive)."},{"title":"2.4.3. Embedded Methods","est_hours":2.0,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/2_data_processing/4_feature_selection_and_decomposition/03_embedded_methods.html","url_status":"ok","summary_source":"read_page","summary_vi":"Chọn đặc trưng nhúng trong mô hình: hệ số tuyến tính, Lasso và độ quan trọng từ cây (kể cả đệ quy)."},{"title":"2.4.4. Hybrid Methods","est_hours":1.25,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/2_data_processing/4_feature_selection_and_decomposition/04_hybrid_methods.html","url_status":"ok","summary_source":"read_page","summary_vi":"Chọn đặc trưng lai: feature shuffling, loại bỏ đặc trưng đệ quy (RFE) và thêm đặc trưng đệ quy."},{"title":"2.4.5. Feature Decomposition","est_hours":3.75,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/2_data_processing/4_feature_selection_and_decomposition/05_feature_decomposition.html","url_status":"ok","summary_source":"read_page","summary_vi":"Giảm chiều dữ liệu bằng SVD, PCA (kể cả cho ảnh và Incremental PCA), LDA và các phương pháp phân rã khác."},{"title":"2.5.1. List Metrics & Customize Metrics","est_hours":1.25,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/2_data_processing/5_evaluation_metrics/01_list_metrics_and_customize_methods.html","url_status":"ok","summary_source":"read_page","summary_vi":"Danh sách scorer có sẵn trong scikit-learn và cách tự tạo scorer bằng make_scorer để dùng với GridSearchCV, cross_val_score."},{"title":"2.5.2. Classification Metrics","est_hours":2.5,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/2_data_processing/5_evaluation_metrics/02_classification_metrics.html","url_status":"ok","summary_source":"read_page","summary_vi":"Độ đo cho bài toán phân loại: confusion matrix, accuracy, top-k accuracy, precision, recall, F-score và các độ đo khác."},{"title":"2.5.3. Regression Metrics","est_hours":2.0,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/2_data_processing/5_evaluation_metrics/03_regression_metrics.html","url_status":"ok","summary_source":"read_page","summary_vi":"Độ đo cho bài toán hồi quy: R², explained variance, các độ đo sai số và cách dùng khi chọn mô hình."},{"title":"2.5.4. Clustering Metrics","est_hours":0.75,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/2_data_processing/5_evaluation_metrics/04_clustering_metrics.html","url_status":"ok","summary_source":"read_page","summary_vi":"Trang về độ đo cho bài toán phân cụm hiện chỉ ghi \"updating\", chưa có nội dung."},{"title":"2.5.5. Pairwise Metrics","est_hours":0.75,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/2_data_processing/5_evaluation_metrics/05_pairwise_metrics.html","url_status":"ok","summary_source":"read_page","summary_vi":"Trang về độ đo theo cặp hiện chỉ ghi \"updating\", chưa có nội dung."},{"title":"2.5.6.1. Overview","est_hours":0.75,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/2_data_processing/5_evaluation_metrics/recommendation_system_metrics/01_overview.html","url_status":"ok","summary_source":"read_page","summary_vi":"Tổng quan đánh giá hệ gợi ý: lý thuyết gán nhãn, đo độ chính xác điểm rating (RMSE, MAE, R²) và các độ đo xếp hạng."},{"title":"2.5.6.2. Similarity Metrics","est_hours":1.25,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/2_data_processing/5_evaluation_metrics/recommendation_system_metrics/02_similarity_metrics.html","url_status":"ok","summary_source":"read_page","summary_vi":"Các độ đo tương đồng/khoảng cách: cosine, adjusted cosine, Euclidean, Jaccard, Hamming, Manhattan, Chebyshev."},{"title":"2.5.6.3. Candidate Generation Metrics","est_hours":0.75,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/2_data_processing/5_evaluation_metrics/recommendation_system_metrics/03_candidate_generation_metrics.html","url_status":"ok","summary_source":"read_page","summary_vi":"Bảng độ đo cho bước sinh ứng viên trong hệ gợi ý (như novelty) kèm trường hợp sử dụng bằng tiếng Anh và tiếng Việt."},{"title":"2.5.6.4. Rating Metrics","est_hours":0.75,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/2_data_processing/5_evaluation_metrics/recommendation_system_metrics/04_rating_metrics.html","url_status":"ok","summary_source":"read_page","summary_vi":"Bảng độ đo đánh giá dự đoán rating (RMSE, MAE...) kèm khi nào nên dùng từng độ đo."},{"title":"2.5.6.5. Ranking Metrics","est_hours":1.25,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/2_data_processing/5_evaluation_metrics/recommendation_system_metrics/05_ranking_metrics.html","url_status":"ok","summary_source":"read_page","summary_vi":"Bảng độ đo xếp hạng cho hệ gợi ý (như MRR) kèm trường hợp sử dụng."},{"title":"2.6.1. Overview","est_hours":1.25,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/2_data_processing/6_model_monitoring/01_overview.html","url_status":"ok","summary_source":"read_page","summary_vi":"Tổng quan giám sát mô hình: mục tiêu, tiêu chí chọn độ đo, các loại giám sát và ba mức trưởng thành MLOps (Level 0–2)."},{"title":"2.6.2. Functional level monitoring","est_hours":2.0,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/2_data_processing/6_model_monitoring/02_function_level_monitoring.html","url_status":"ok","summary_source":"read_page","summary_vi":"Giám sát mức chức năng: chất lượng dữ liệu đầu vào, data/feature drift, ngoại lai, model drift và quản lý phiên bản mô hình."},{"title":"2.6.3. Operation level monitoring","est_hours":1.25,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/2_data_processing/6_model_monitoring/03_operation_level_monitoring.html","url_status":"ok","summary_source":"read_page","summary_vi":"Giám sát mức vận hành: hiệu năng và độ tin cậy hệ thống, pipeline dữ liệu và mô hình, và chi phí."}]},{"idx":3,"name":"Theory · 3. AI/ML Algorithms","summary_vi":"Mục này đi từ thuật toán Machine Learning cổ điển (học có giám sát, không giám sát) sang nền tảng Deep Learning, Computer Vision với CNN và chuỗi bài NLP từ tiền xử lý văn bản đến các ứng dụng. Phần cuối tập trung vào Transformer, LLM, Prompting, RAG (kèm 5 bài lab) cùng LangChain và LlamaIndex; một số bài (Multi-Modal, Info Extraction, Text Generation, Agent, Fine-tune, Deployment, Function Calling) hiện mới có tiêu đề, chưa có nội dung.","goals_vi":["Sau mục này bạn làm được: chọn và giải thích các mô hình học có giám sát (hồi quy tuyến tính, Naive Bayes, LDA...) và không giám sát (KMeans, DBSCAN, GMM, phát hiện ngoại lai).","Sau mục này bạn làm được: huấn luyện một mạng nơ-ron và một CNN, dùng data augmentation và transfer learning để cải thiện mô hình ảnh.","Sau mục này bạn làm được: làm sạch, tách token và tạo embedding cho văn bản, rồi xây dựng mô hình phân loại văn bản, phân tích cảm xúc và topic modelling.","Sau mục này bạn làm được: giải thích cơ chế attention trong Transformer, cách LLM sinh văn bản và áp dụng các kỹ thuật prompting.","Sau mục này bạn làm được: tự dựng một pipeline RAG (từ đầu và với LangChain/LlamaIndex) trên dữ liệu PDF, trang web hoặc transcript YouTube."],"est_hours":87.5,"lessons":[{"title":"3.1. ML Supervised Learning","est_hours":6.25,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/3_aiml_algorithms/ml_supervised_learning/supervised_learning.html","url_status":"ok","summary_vi":"Trình bày các thuật toán học có giám sát: hồi quy tuyến tính (OLS, Lasso, Ridge, Elastic-Net, Logistic...), biến đổi phi tuyến, các biến thể Naive Bayes và Discriminant Analysis (LDA/QDA).","summary_source":"read_page"},{"title":"3.2. ML Unsupervised Learning","est_hours":5.0,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/3_aiml_algorithms/ml_unsupervised_learning/unsupervised_learning.html","url_status":"ok","summary_vi":"Giới thiệu học không giám sát: phân cụm (KMeans, Hierarchical, DBSCAN, Gaussian Mixture), phân rã thành phần, manifold learning, phát hiện ngoại lai và mạng nơ-ron.","summary_source":"read_page"},{"title":"3.3.1. Fundamentals","est_hours":4.5,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/3_aiml_algorithms/dl_fundamental/1_fundamental_overview.html","url_status":"ok","summary_vi":"Tổng quan Deep Learning: lỗi thường gặp và kinh nghiệm khi huấn luyện mạng, các biến thể gradient descent, hàm loss và làm quen với TensorFlow/Tensor.","summary_source":"read_page"},{"title":"3.3.4. Data Augmentation","est_hours":2.5,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/3_aiml_algorithms/dl_fundamental/2_process_data_augmentation.html","url_status":"ok","summary_vi":"Hướng dẫn nạp dữ liệu lớn theo dạng in-memory và generator, dùng và tùy biến ImageGenerator để tăng cường dữ liệu ảnh.","summary_source":"read_page"},{"title":"3.3.5. Transfer Learning","est_hours":3.25,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/3_aiml_algorithms/dl_fundamental/3_transfer_learning.html","url_status":"ok","summary_vi":"Giải thích ý tưởng chuyển giao tri thức từ mô hình pre-train và làm ví dụ gồm augmentation, huấn luyện, warm up rồi fine-tuning.","summary_source":"read_page"},{"title":"3.3.6. Multi-Modal","est_hours":0.75,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/3_aiml_algorithms/dl_fundamental/4_multi_modal.html","url_status":"ok","summary_vi":"Trang mở được nhưng hiện chỉ có tiêu đề, chưa có nội dung bài học.","summary_source":"read_page"},{"title":"3.4.1. CV Overview & CNN","est_hours":5.0,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/3_aiml_algorithms/dl_computer_vision/1_computer_vision_cnn.html","url_status":"ok","summary_vi":"Tổng quan Computer Vision và CNN: các loại layer (convolution, pooling, flatten...), tinh chỉnh siêu tham số và xây dựng pipeline end-to-end cho bài toán phân loại ảnh nhị phân.","summary_source":"read_page"},{"title":"3.5.1.1. Introduction","est_hours":0.75,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/3_aiml_algorithms/dl_nlp/foundation/introduction.html","url_status":"ok","summary_vi":"Giới thiệu NLP là gì và vai trò của nó, như hỗ trợ giao tiếp người - máy (chatbot, trợ lý ảo, dịch máy) và trích xuất thông tin từ văn bản.","summary_source":"read_page"},{"title":"3.5.1.2. Text Cleaning","est_hours":2.5,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/3_aiml_algorithms/dl_nlp/foundation/text_processing.html","url_status":"ok","summary_vi":"Các bước làm sạch văn bản: loại nhiễu, bỏ stopword, chuẩn hóa và tách token bằng split, RegEx, NLTK, spaCy, Keras, Gensim và transformer.","summary_source":"read_page"},{"title":"3.5.1.4. Embedding","est_hours":3.25,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/3_aiml_algorithms/dl_nlp/foundation/embedding.html","url_status":"ok","summary_vi":"Giải thích embedding là cách ánh xạ token/từ/câu sang vector liên tục, trình bày Word2Vec (CBOW, Skip-gram) và best practice tạo embedding với Keras.","summary_source":"read_page"},{"title":"3.5.1.5. Linguistic Features","est_hours":2.5,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/3_aiml_algorithms/dl_nlp/foundation/linguistic_features.html","url_status":"ok","summary_vi":"Trình bày các đặc trưng ngôn ngữ học: gán nhãn từ loại (POS), nhận dạng thực thể (NER), cây phụ thuộc, cây thành phần và đồ thị ngữ nghĩa.","summary_source":"read_page"},{"title":"3.5.1.6. Language Models","est_hours":4.5,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/3_aiml_algorithms/dl_nlp/foundation/language_models.html","url_status":"ok","summary_vi":"Giới thiệu mô hình ngôn ngữ dạng hồi quy: RNN, vấn đề phụ thuộc dài hạn, LSTM, GRU, RNN hai chiều, RNN sâu và phần thực hành mô hình hóa.","summary_source":"read_page"},{"title":"3.5.2.1. Info Extraction","est_hours":0.75,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/3_aiml_algorithms/dl_nlp/applications/information_extraction.html","url_status":"ok","summary_vi":"Trang mở được nhưng hiện chỉ có tiêu đề, chưa có nội dung bài học.","summary_source":"read_page"},{"title":"3.5.2.2. Text Classification","est_hours":3.75,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/3_aiml_algorithms/dl_nlp/applications/text_classification.html","url_status":"ok","summary_vi":"Trình bày pipeline phân loại văn bản từ chuẩn bị dữ liệu, biểu diễn văn bản, chọn và đánh giá mô hình đến triển khai, kèm fine-tuning Transformer và best practice.","summary_source":"read_page"},{"title":"3.5.2.3. Text Generation","est_hours":0.75,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/3_aiml_algorithms/dl_nlp/applications/text_generation.html","url_status":"ok","summary_vi":"Trang mở được nhưng hiện chỉ có tiêu đề, chưa có nội dung bài học.","summary_source":"read_page"},{"title":"3.5.2.4. Sentiment Analysis","est_hours":2.0,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/3_aiml_algorithms/dl_nlp/applications/sentiment_analysis.html","url_status":"ok","summary_vi":"Hướng dẫn gán nhãn cảm xúc tích cực/tiêu cực/trung tính cho văn bản, dùng mô hình pre-trained và tự xây dựng mô hình riêng.","summary_source":"read_page"},{"title":"3.5.2.5. Topic Modelling","est_hours":2.0,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/3_aiml_algorithms/dl_nlp/applications/topic_modelling.html","url_status":"ok","summary_vi":"Hướng dẫn tìm chủ đề trong văn bản bằng cách sinh embedding từ Transformer, phân cụm rồi trích xuất từ khóa đại diện cho mỗi cụm.","summary_source":"read_page"},{"title":"3.5.2.6. Generative AI","est_hours":2.0,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/3_aiml_algorithms/dl_nlp/applications/generative_ai_overview.html","url_status":"ok","summary_vi":"Tổng quan GenAI: sự phát triển của kỹ thuật NLP từ N-gram, RNN, LSTM đến Transformer và các giai đoạn phát triển một LLM (thiết kế, dữ liệu, pretraining, đánh giá).","summary_source":"read_page"},{"title":"3.6.1. Transformer","est_hours":5.0,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/3_aiml_algorithms/dl_llm/1_transformer.html","url_status":"ok","summary_vi":"Giải thích kiến trúc Transformer: embedding, cơ chế attention, multi-head self-attention, MLP, Add & Norm, các bước encoder/decoder và quá trình sinh output.","summary_source":"read_page"},{"title":"3.6.2. LLM","est_hours":3.25,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/3_aiml_algorithms/dl_llm/2_llm.html","url_status":"ok","summary_vi":"Trình bày cách LLM sinh văn bản (greedy, beam search, sampling), tổng quan các mô hình LLM, rủi ro (hallucination, bias, bảo mật) và các ứng dụng.","summary_source":"read_page"},{"title":"3.6.3. Prompting","est_hours":2.5,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/3_aiml_algorithms/dl_llm/3_prompting.html","url_status":"ok","summary_vi":"Giới thiệu prompting, các kiểu tấn công (prompt injection, leaking, jailbreaking) và các kỹ thuật như zero-shot, few-shot, in-context và role prompting.","summary_source":"read_page"},{"title":"3.6.4. RAG","est_hours":3.75,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/3_aiml_algorithms/dl_llm/4_rag.html","url_status":"ok","summary_vi":"Trình bày nền tảng RAG: vector database, lộ trình và các biến thể RAG, quy trình xử lý dữ liệu (ingestion, chunking), truy xuất, sinh câu trả lời và Agentic RAG.","summary_source":"read_page"},{"title":"3.6.4.8. (Lab) Agentic RAG with CrewAI","est_hours":2.5,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/3_aiml_algorithms/dl_llm/rag_labs/agentic_rag_with_crewai.html","url_status":"ok","summary_vi":"Bài lab xây dựng Agentic RAG bằng CrewAI: cài đặt, cấu hình API key, khai báo tool, agent, task, crew rồi chạy crew.","summary_source":"read_page"},{"title":"3.6.4.9. (Lab) RAG from Scratch","est_hours":3.25,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/3_aiml_algorithms/dl_llm/rag_labs/rag_from_scratch.html","url_status":"ok","summary_vi":"Bài lab tự dựng pipeline RAG từ đầu: trích xuất văn bản, chia chunk, tạo vector store, truy xuất chunk, ghép context và chạy pipeline.","summary_source":"read_page"},{"title":"3.6.4.10. (Lab) RAG with LangChain","est_hours":2.5,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/3_aiml_algorithms/dl_llm/rag_labs/rag_with_langchain.html","url_status":"ok","summary_vi":"Bài lab (trang có tiêu đề 'PDF RAG') xây dựng RAG chain với LangChain trên văn bản PDF, từ trích xuất, chia chunk, vector store đến chạy chain.","summary_source":"read_page"},{"title":"3.6.4.11. (Lab) RAG with Webpage Data","est_hours":2.0,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/3_aiml_algorithms/dl_llm/rag_labs/rag_webpage_data.html","url_status":"ok","summary_vi":"Bài lab (trang có tiêu đề 'Web Page RAG') xây dựng RAG chain; lưu ý mục lục hiện ghi bước trích xuất transcript YouTube, giống bài lab tiếp theo.","summary_source":"read_page"},{"title":"3.6.4.12. (Lab) RAG with Youtube Video Data","est_hours":2.0,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/3_aiml_algorithms/dl_llm/rag_labs/rag_youtube_video_data.html","url_status":"ok","summary_vi":"Bài lab xây dựng RAG chain trên transcript video YouTube: trích xuất transcript, chia chunk, tạo vector store, truy xuất và chạy chain.","summary_source":"read_page"},{"title":"3.6.5. LangChain","est_hours":3.25,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/3_aiml_algorithms/dl_llm/5_langchain.html","url_status":"ok","summary_vi":"Giới thiệu LangChain: message, prompt template, output parser, xử lý dữ liệu, chain và agent, hệ sinh thái LangGraph, LangSmith và các mini-lab.","summary_source":"read_page"},{"title":"3.6.6. LlamaIndex","est_hours":2.5,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/3_aiml_algorithms/dl_llm/6_llamaindex.html","url_status":"ok","summary_vi":"Giới thiệu LlamaIndex: cách hoạt động, dùng LLM và embedding model, PromptTemplate và cách xây dựng RAG.","summary_source":"read_page"},{"title":"3.6.7. Agent","est_hours":0.75,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/3_aiml_algorithms/dl_llm/7_agent.html","url_status":"ok","summary_vi":"Trang mở được nhưng hiện chỉ có tiêu đề, chưa có nội dung bài học.","summary_source":"read_page"},{"title":"3.6.8. Fine-tune LLMs","est_hours":0.75,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/3_aiml_algorithms/dl_llm/8_finetune_llm.html","url_status":"ok","summary_vi":"Trang mở được nhưng hiện chỉ có tiêu đề, chưa có nội dung bài học.","summary_source":"read_page"},{"title":"3.6.9. Deployment LLMs","est_hours":0.75,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/3_aiml_algorithms/dl_llm/9_deployment_llm.html","url_status":"ok","summary_vi":"Trang mở được nhưng hiện chỉ có tiêu đề, chưa có nội dung bài học.","summary_source":"read_page"},{"title":"3.6.10. Function Calling","est_hours":0.75,"url":"https://datkt1998.github.io/notebooks/contents/1_theory/3_aiml_algorithms/dl_llm/10_function_calling.html","url_status":"ok","summary_vi":"Trang mở được nhưng hiện chỉ có tiêu đề, chưa có nội dung bài học.","summary_source":"read_page"}]},{"idx":4,"name":"Tools · 1. System","summary_vi":"Mục này hướng dẫn dựng một máy chủ Linux để làm AI/ML: từ cấu hình hệ thống và truy cập từ xa, cài công cụ phát triển, Python và GPU, cho tới các lệnh Linux cốt lõi. Phần thứ hai đi sâu vào cài Ubuntu Server cho MLOps, gồm Docker, tối ưu để máy chạy 24/7, bảo mật cơ bản và sao lưu cấu hình.","goals_vi":["Sau mục này bạn làm được: cấu hình và truy cập từ xa (SSH) một máy chủ Linux để huấn luyện và triển khai mô hình.","Sau mục này bạn làm được: cài môi trường Python/Deep Learning có GPU và quản lý môi trường cho từng dự án.","Sau mục này bạn làm được: dùng các lệnh Linux cốt lõi để quản lý file, tiến trình, mạng và gói phần mềm.","Sau mục này bạn làm được: dựng một Ubuntu Server tối giản cho MLOps, có Docker, IP tĩnh và Wake-on-LAN.","Sau mục này bạn làm được: tối ưu và bảo mật máy chủ (tắt swap, giảm ghi log, UFW, Fail2Ban), sau đó kiểm tra và sao lưu cấu hình."],"est_hours":12.5,"lessons":[{"title":"1.1. AI/ML System (Linux)","est_hours":5.0,"url":"https://datkt1998.github.io/notebooks/contents/2_tools/system/aiml_system_linux.html","url_status":"ok","summary_vi":"Hướng dẫn từng bước dựng máy chủ AlmaLinux cho AI/ML: cấu hình truy cập, cài công cụ phát triển, môi trường Python/GPU và quản lý dự án, kèm bảng các lệnh Linux cốt lõi cho MLOps.","summary_source":"read_page"},{"title":"1.2. Ubuntu MLOps Server Setup","est_hours":7.5,"url":"https://datkt1998.github.io/notebooks/contents/2_tools/system/Ubuntu-MLOps-server-setup.html","url_status":"ok","summary_vi":"Hướng dẫn cài Ubuntu Server tối giản cho MLOps: cập nhật hệ thống, Docker, IP tĩnh, tối ưu để chạy 24/7 và giữ bền SSD, bảo mật bằng UFW/Fail2Ban, thêm các công cụ tùy chọn (uv, Tailscale, PostgreSQL) rồi kiểm tra và sao lưu.","summary_source":"read_page"}]},{"idx":5,"name":"Tools · 2. Programming","summary_vi":"Mục này xây nền tảng lập trình cho dân dữ liệu: Python từ cơ bản đến nâng cao, xử lý đồng thời/song song và quản lý môi trường bằng uv, pyproject.toml. Tiếp theo là làm việc với dữ liệu qua SQL và MongoDB (NoSQL), còn hai bài Bash và Linux Command hiện gần như chưa có nội dung nên bạn cần tự học thêm từ tài liệu ngoài.","goals_vi":["Sau mục này bạn làm được: viết Python với các kiểu dữ liệu, hàm, comprehension, generator, decorator và class.","Sau mục này bạn làm được: chọn threading, asyncio hay multiprocessing tùy bài toán là I/O-bound hay CPU-bound.","Sau mục này bạn làm được: tạo và quản lý môi trường Python bằng uv và pyproject.toml, kể cả trên máy offline.","Sau mục này bạn làm được: viết truy vấn SQL (DDL, DCL, JOIN, hàm đơn dòng, hàm tổng hợp) và thao tác CRUD, truy vấn, aggregation trên MongoDB bằng PyMongo.","Sau mục này bạn làm được: dùng các lệnh Bash/Linux cơ bản, nhưng phần này cần tự học thêm vì trang trong sách chưa có nội dung."],"est_hours":44.0,"lessons":[{"title":"2.1.1. Python Basics","est_hours":12.5,"url":"https://datkt1998.github.io/notebooks/contents/2_tools/programming/python/1_Python.html","url_status":"ok","summary_vi":"Bài dạy Python từ quy tắc đặt tên biến, các kiểu dữ liệu và hàm (args/kwargs, lambda) đến các chủ đề nâng cao như comprehension, generator, exception, regex, đa luồng/đa tiến trình, decorator và lập trình hướng đối tượng.","summary_source":"read_page"},{"title":"2.1.2. Concurrency & Parallelism","est_hours":5.0,"url":"https://datkt1998.github.io/notebooks/contents/2_tools/programming/python/2_Concurrency_and_parallelism.html","url_status":"ok","summary_vi":"Bài phân biệt concurrency và parallelism, tác vụ I/O-bound và CPU-bound, rồi minh họa threading, asyncio (async/await), coroutine và multiprocessing bằng ví dụ code.","summary_source":"read_page"},{"title":"2.1.3. Python Environment","est_hours":3.25,"url":"https://datkt1998.github.io/notebooks/contents/2_tools/programming/python/3_python_environment.html","url_status":"ok","summary_vi":"Bài hướng dẫn quản lý môi trường Python với template pyproject.toml, cài môi trường dev/prod trên máy online và offline, thiết lập task bằng poe và quy trình Git dùng uv.","summary_source":"read_page"},{"title":"2.2. NoSQL","est_hours":5.75,"url":"https://datkt1998.github.io/notebooks/contents/2_tools/programming/2_NoSQL.html","url_status":"ok","summary_vi":"Bài dạy dùng MongoDB qua PyMongo: dựng server bằng Docker, kết nối có/không xác thực, ghi, sửa, tìm (filter, sort, aggregation), tạo index và xóa document/collection; một số mục như Join & Merge còn trống.","summary_source":"read_page"},{"title":"2.3. SQL","est_hours":10.0,"url":"https://datkt1998.github.io/notebooks/contents/2_tools/programming/3_SQL.html","url_status":"ok","summary_vi":"Bài trình bày SQL từ khái niệm và kết nối đến câu lệnh DDL, DCL, JOIN, truy vấn dữ liệu, hàm đơn dòng và hàm tổng hợp.","summary_source":"read_page"},{"title":"2.4. Bash","est_hours":3.75,"url":"https://datkt1998.github.io/notebooks/contents/2_tools/programming/os_command/bash.html","url_status":"ok","summary_vi":"Trang mở được nhưng hiện chỉ có tiêu đề \"2.4. Bash Command\", chưa có nội dung, nên bạn cần tự học lệnh Bash từ tài liệu ngoài.","summary_source":"read_page"},{"title":"2.5. Linux Command","est_hours":3.75,"url":"https://datkt1998.github.io/notebooks/contents/2_tools/programming/os_command/Linux-Command.html","url_status":"ok","summary_vi":"Trang mở được nhưng mới là khung mẫu (Overview, Key Concepts, Module 1/2...) với nội dung để trống \"…\", nên chưa học được lệnh Linux cụ thể từ bài này.","summary_source":"read_page"}]},{"idx":6,"name":"Tools · 3. Frameworks","summary_vi":"Mục này giới thiệu các framework Python hay dùng trong dự án dữ liệu và AI: Pydantic để kiểm tra dữ liệu, Pytest để viết test, spaCy để xử lý ngôn ngữ tự nhiên. Hai bài TensorFlow và PyTorch hiện vẫn đang được cập nhật và chưa có nội dung, nên phần học thực tế chủ yếu nằm ở ba bài đầu.","goals_vi":["Sau mục này bạn làm được: định nghĩa model bằng Pydantic BaseModel và viết validator (field_validator, model_validator, Annotated) để kiểm tra dữ liệu đầu vào.","Sau mục này bạn làm được: dùng Pydantic để kiểm tra dữ liệu CSV đọc bằng pandas và request trong FastAPI.","Sau mục này bạn làm được: nắm ý tưởng TDD và viết test cơ bản bằng pytest (theo tài liệu ngoài mà bài dẫn link tới).","Sau mục này bạn làm được: dùng spaCy để tách từ, gán nhãn ngôn ngữ, so khớp theo luật và dựng pipeline xử lý văn bản với các đối tượng nlp, Doc, Span, Token."],"est_hours":15.0,"lessons":[{"title":"3.1. Pydantic","est_hours":4.5,"url":"https://datkt1998.github.io/notebooks/contents/2_tools/dev_frameworks/pydantic/Pydantic.html","url_status":"ok","summary_vi":"Bài hướng dẫn kiểm tra dữ liệu bằng Pydantic: các chế độ validator (before, after, plain), cách khai báo validator bằng Annotated, field_validator, model_validator, cùng ví dụ kiểm tra dữ liệu CSV với pandas và request FastAPI.","summary_source":"read_page"},{"title":"3.2. Pytest","est_hours":4.5,"url":"https://datkt1998.github.io/notebooks/contents/2_tools/dev_frameworks/pytest/Pytest.html","url_status":"ok","summary_vi":"[Suy luận] Trang gần như không có nội dung, chỉ có một link ngoài mà theo đường dẫn thì có lẽ nói về phát triển hướng kiểm thử (TDD) với pytest và FastAPI.","summary_source":"inferred_from_title"},{"title":"3.3. SpaCy","est_hours":5.0,"url":"https://datkt1998.github.io/notebooks/contents/2_tools/dev_frameworks/spacy/spacy.html","url_status":"ok","summary_vi":"Bài giới thiệu spaCy để xử lý ngôn ngữ tự nhiên: cài đặt, các đối tượng nlp/Doc/Span/Token, gán nhãn ngôn ngữ, so khớp theo luật, word vector, pipeline xử lý và huấn luyện mô hình.","summary_source":"read_page"},{"title":"3.4. TensorFlow (Updating)","est_hours":0.5,"url":"https://datkt1998.github.io/notebooks/contents/2_tools/dev_frameworks/tensorflow/tensorflow.html","url_status":"ok","summary_vi":"[Suy luận] Trang mới chỉ có tiêu đề, chưa có nội dung bài; khi hoàn thiện có lẽ sẽ hướng dẫn dùng TensorFlow để xây dựng mô hình deep learning.","summary_source":"inferred_from_title"},{"title":"3.5. PyTorch (Updating)","est_hours":0.5,"url":"https://datkt1998.github.io/notebooks/contents/2_tools/dev_frameworks/pytorch/pytorch.html","url_status":"ok","summary_vi":"[Suy luận] Trang mới chỉ có tiêu đề, chưa có nội dung bài (trong sidebar link trỏ tới '#'); khi hoàn thiện có lẽ sẽ hướng dẫn dùng PyTorch để xây dựng mô hình deep learning.","summary_source":"inferred_from_title"}]},{"idx":7,"name":"Tools · 4. Engineering","summary_vi":"Mục này giới thiệu các công cụ data engineering để biến đổi và xử lý dữ liệu: dbt và Dataform cho luồng biến đổi bằng SQL trong kho dữ liệu, Polars và PySpark cho xử lý DataFrame hiệu năng cao và phân tán. Bạn sẽ học từ cài đặt, cấu hình dự án đến kiểm thử, triển khai, điều phối và xây dựng pipeline ML với Spark.","goals_vi":["Sau mục này bạn làm được: dựng một dự án dbt với models, sources, seeds, snapshots, tests và chạy bằng các lệnh dbt CLI.","Sau mục này bạn làm được: dùng Polars (expression, Lazy API) để đọc, lọc, biến đổi dữ liệu nhanh hơn thay cho pandas.","Sau mục này bạn làm được: tạo Spark session, xử lý DataFrame bằng PySpark (select, filter, groupBy, join, SQL) và dựng pipeline pyspark.ml có cross-validation.","Sau mục này bạn làm được: viết workflow SQLX trên GCP Dataform cho BigQuery, gồm bảng incremental, assertions và lịch chạy.","Sau mục này bạn làm được: chọn công cụ phù hợp (dbt/Dataform hay Polars/PySpark) cho bài toán biến đổi dữ liệu."],"est_hours":30.0,"lessons":[{"title":"4.1. DBT","est_hours":8.75,"url":"https://datkt1998.github.io/notebooks/contents/2_tools/data_engineering/dbt/dbt.html","url_status":"ok","summary_vi":"Hướng dẫn cài đặt và dùng dbt: cấu trúc dự án, configs, các resource (models, seeds, sources, snapshots, tests, macros...), lệnh CLI, kiểm thử, triển khai và điều phối với Dagster.","summary_source":"read_page"},{"title":"4.2. Polars","est_hours":6.25,"url":"https://datkt1998.github.io/notebooks/contents/2_tools/data_engineering/polars/Polars.html","url_status":"ok","summary_vi":"Giới thiệu Polars, thư viện DataFrame viết bằng Rust thay thế pandas: kiểu dữ liệu, I/O, expression, thao tác DataFrame, chuỗi thời gian và Lazy API.","summary_source":"read_page"},{"title":"4.3. PySpark","est_hours":8.75,"url":"https://datkt1998.github.io/notebooks/contents/2_tools/data_engineering/pyspark/PySpark.html","url_status":"ok","summary_vi":"Dạy PySpark cơ bản từ tạo Spark session, đọc và biến đổi DataFrame (select, filter, groupBy, join, SQL) đến xây pipeline pyspark.ml end-to-end có tuning bằng cross-validation.","summary_source":"read_page"},{"title":"4.4. (GCP) Dataform","est_hours":6.25,"url":"https://datkt1998.github.io/notebooks/contents/2_tools/data_engineering/gcp_dataform/dataform.html","url_status":"ok","summary_vi":"Giới thiệu Dataform trên GCP để xây workflow biến đổi SQL cho BigQuery: thiết lập repository, viết SQLX (incremental, assertions, includes JS), thực thi, giám sát và quy ước Git.","summary_source":"read_page"}]},{"idx":8,"name":"Tools · 5. MLOps","summary_vi":"Mục này giới thiệu các công cụ MLOps: Airflow để lập lịch và điều phối pipeline, Docker và Makefile để đóng gói và tự động hóa, Git để quản lý mã nguồn và CI/CD. Các trang Airflow từ 5.1.3 trở đi, Jenkins, Kubernetes, Terraform, Grafana và Prometheus hiện chỉ có tiêu đề, chưa có nội dung bài (đã mở trang kiểm tra ngày 2026-12-03), nên với các phần này bạn cần học thêm từ tài liệu chính thức.","goals_vi":["Sau mục này bạn làm được: giải thích các thành phần của Airflow (DAG, Task, Operator, Sensor) và cài Airflow bằng Docker Compose.","Sau mục này bạn làm được: viết Dockerfile, dùng các lệnh image/container cơ bản và dựng nhiều dịch vụ bằng docker-compose.yml.","Sau mục này bạn làm được: viết Makefile để tự động hóa các bước tải dữ liệu, tiền xử lý, huấn luyện và đóng gói Docker.","Sau mục này bạn làm được: dùng Git theo Git-flow/GitHub-flow, quản lý nhánh, stash, tag, .gitignore và submodule.","Sau mục này bạn làm được: biết vai trò của Jenkins, Kubernetes, Terraform, Grafana và Prometheus trong MLOps (sách chưa có nội dung chi tiết cho các công cụ này)."],"est_hours":26.0,"lessons":[{"title":"5.1.1. Overview","est_hours":2.0,"url":"https://datkt1998.github.io/notebooks/contents/2_tools/mlops/airflow/overview.html","url_status":"ok","summary_vi":"Giới thiệu Apache Airflow, các thành phần DAG, Task, Operator, Sensor, kiến trúc, cách cài đặt bằng Docker Compose và các lệnh CLI thường dùng.","summary_source":"read_page"},{"title":"5.1.2. Workflow","est_hours":3.25,"url":"https://datkt1998.github.io/notebooks/contents/2_tools/mlops/airflow/workflow.html","url_status":"ok","summary_vi":"Hướng dẫn cài Airflow bằng Docker Compose (scheduler, webserver, worker, postgres, redis) và đặt AIRFLOW_UID để tránh lỗi quyền truy cập file DAG.","summary_source":"read_page"},{"title":"5.1.3. DAGs & Tasks","est_hours":1.25,"url":"https://datkt1998.github.io/notebooks/contents/2_tools/mlops/airflow/dags_tasks.html","url_status":"ok","summary_vi":"[Suy luận] Trang mở được nhưng hiện chỉ có tiêu đề, chưa có nội dung; theo tiêu đề thì bài dự kiến nói về cách định nghĩa DAG và Task trong Airflow.","summary_source":"inferred_from_title"},{"title":"5.1.4. Operator","est_hours":1.25,"url":"https://datkt1998.github.io/notebooks/contents/2_tools/mlops/airflow/operator.html","url_status":"ok","summary_vi":"[Suy luận] Trang mở được nhưng hiện chỉ có tiêu đề, chưa có nội dung; theo tiêu đề thì bài dự kiến nói về các Operator trong Airflow.","summary_source":"inferred_from_title"},{"title":"5.1.5. Deployment","est_hours":1.25,"url":"https://datkt1998.github.io/notebooks/contents/2_tools/mlops/airflow/deploy.html","url_status":"ok","summary_vi":"[Suy luận] Trang mở được (tiêu đề \"Deploy Airflow\") nhưng chưa có nội dung; theo tiêu đề thì bài dự kiến nói về cách triển khai Airflow.","summary_source":"inferred_from_title"},{"title":"5.1.6. Monitor","est_hours":0.75,"url":"https://datkt1998.github.io/notebooks/contents/2_tools/mlops/airflow/monitor_and_security_and_variable.html","url_status":"ok","summary_vi":"[Suy luận] Trang mở được nhưng chỉ có các đề mục Monitor, Security và Variable, chưa có nội dung; theo đề mục thì bài dự kiến nói về giám sát, bảo mật và biến trong Airflow.","summary_source":"inferred_from_title"},{"title":"5.2. Docker","est_hours":6.25,"url":"https://datkt1998.github.io/notebooks/contents/2_tools/mlops/docker/Docker_guide.html","url_status":"ok","summary_vi":"Hướng dẫn Docker bằng tiếng Việt: khái niệm image, container, network, volume, registry, các lệnh cơ bản, Dockerfile, Docker Compose và cách tối ưu image.","summary_source":"read_page"},{"title":"5.3. Makefile","est_hours":2.0,"url":"https://datkt1998.github.io/notebooks/contents/2_tools/mlops/makefile/makefile.html","url_status":"ok","summary_vi":"Dạy cách dùng Make và Makefile (target, recipe, biến, hàm) để tự động hóa các bước MLOps, kèm ví dụ mẫu và cách dùng trong CI/CD.","summary_source":"read_page"},{"title":"5.4. Git","est_hours":3.75,"url":"https://datkt1998.github.io/notebooks/contents/2_tools/mlops/cicd/4_Git.html","url_status":"ok","summary_vi":"Tổng hợp lệnh Git cho MLOps: cấu hình, Git-flow và GitHub-flow, thao tác file, nhánh, repo, stash, .gitignore, tag, CI/CD và submodule.","summary_source":"read_page"},{"title":"5.5. Jenkins","est_hours":0.75,"url":"https://datkt1998.github.io/notebooks/contents/2_tools/mlops/cicd/jenkins.html","url_status":"ok","summary_vi":"[Suy luận] Trang mở được nhưng hiện chỉ có tiêu đề, chưa có nội dung; theo tiêu đề thì bài dự kiến giới thiệu Jenkins để làm CI/CD.","summary_source":"inferred_from_title"},{"title":"5.6. Kubernetes","est_hours":1.25,"url":"https://datkt1998.github.io/notebooks/contents/2_tools/mlops/k8s/kubernetes.html","url_status":"ok","summary_vi":"[Suy luận] Trang mở được nhưng hiện chỉ có tiêu đề, chưa có nội dung; theo tiêu đề thì bài dự kiến nói về Kubernetes để điều phối container.","summary_source":"inferred_from_title"},{"title":"5.7. Terraform","est_hours":0.75,"url":"https://datkt1998.github.io/notebooks/contents/2_tools/mlops/infa/terraform.html","url_status":"ok","summary_vi":"[Suy luận] Trang mở được nhưng hiện chỉ có tiêu đề, chưa có nội dung; theo tiêu đề thì bài dự kiến nói về Terraform để quản lý hạ tầng bằng mã (IaC).","summary_source":"inferred_from_title"},{"title":"5.8. Grafana","est_hours":0.75,"url":"https://datkt1998.github.io/notebooks/contents/2_tools/mlops/monitoring_logging/grafana.html","url_status":"ok","summary_vi":"[Suy luận] Trang mở được nhưng hiện chỉ có tiêu đề, chưa có nội dung; theo tiêu đề thì bài dự kiến nói về Grafana để làm dashboard giám sát.","summary_source":"inferred_from_title"},{"title":"5.9. Prometheus","est_hours":0.75,"url":"https://datkt1998.github.io/notebooks/contents/2_tools/mlops/monitoring_logging/prometheus.html","url_status":"ok","summary_vi":"[Suy luận] Trang mở được nhưng hiện chỉ có tiêu đề, chưa có nội dung; theo tiêu đề thì bài dự kiến nói về Prometheus để thu thập metric giám sát.","summary_source":"inferred_from_title"}]},{"idx":9,"name":"Tools · 6. WebAPI","summary_vi":"Mục này giới thiệu cách đưa mô hình hay mã Python ra thành ứng dụng web: Streamlit để làm giao diện nhanh, FastAPI để xây dựng API. Phần FastAPI là trọng tâm: đi từ route, tham số, xác thực, middleware, kiểm thử tới triển khai, kèm hai ví dụ ứng dụng nhỏ và lớn.","goals_vi":["Sau mục này bạn làm được: dựng một API FastAPI có path/query parameter, request body và kiểm tra dữ liệu bằng Pydantic.","Sau mục này bạn làm được: dùng dependency injection, middleware, background task và cơ chế bảo mật cơ bản trong FastAPI.","Sau mục này bạn làm được: xây dựng ứng dụng CRUD nhỏ với FastAPI, SQLAlchemy và SQLite.","Sau mục này bạn làm được: tổ chức một ứng dụng FastAPI lớn thành nhiều file bằng APIRouter và chạy nó bằng fastapi dev/run.","Sau mục này bạn làm được: biết Streamlit dùng để làm gì và tìm đến tài liệu chính thức để tự dựng giao diện demo."],"est_hours":15.25,"lessons":[{"title":"6.1. Streamlit","est_hours":2.5,"url":"https://datkt1998.github.io/notebooks/contents/2_tools/web_api/streamlit/Streamlit.html","url_status":"ok","summary_vi":"Trang chỉ có tiêu đề Concept và Deployment, chưa có nội dung, kèm link tới tài liệu chính thức của Streamlit (docs.streamlit.io); bạn cần tự học Streamlit từ tài liệu đó.","summary_source":"read_page"},{"title":"6.2. FastAPI","est_hours":6.25,"url":"https://datkt1998.github.io/notebooks/contents/2_tools/web_api/fastapi/FastAPI.html","url_status":"ok","summary_vi":"Hướng dẫn đầy đủ về FastAPI: cấu trúc API, HTTP method, path/query parameter, request body, router, cookie, header, dependency injection, background task, middleware, bảo mật, kiểm thử, debug và triển khai.","summary_source":"read_page"},{"title":"6.2.18. Small App Example","est_hours":3.25,"url":"https://datkt1998.github.io/notebooks/contents/2_tools/web_api/fastapi/example_small_app/guide.html","url_status":"ok","summary_vi":"Ví dụ xây ứng dụng FastAPI nhỏ có CRUD user/item, dùng SQLAlchemy với SQLite và Pydantic, chia thành các file database.py, models.py, schemas.py, crud.py và main.py.","summary_source":"read_page"},{"title":"6.2.19. Big App Example","est_hours":3.25,"url":"https://datkt1998.github.io/notebooks/contents/2_tools/web_api/fastapi/example_big_app/guide.html","url_status":"ok","summary_vi":"Ví dụ tổ chức ứng dụng FastAPI lớn thành nhiều package (routers, internal, dependencies) bằng APIRouter và include_router, rồi chạy bằng lệnh fastapi dev/fastapi run.","summary_source":"read_page"}]},{"idx":10,"name":"Tools · 7. Storage","summary_vi":"Mục này hiện chỉ là trang tiêu đề \"7. Database Storage\" trong sách, chưa có nội dung và chưa có bài con. [Suy luận] Theo tên gọi và vị trí trong phần Tools, mục này có thể dự kiến nói về lưu trữ dữ liệu và cơ sở dữ liệu, nhưng sách chưa viết.","goals_vi":["[Suy luận] Sau mục này bạn biết sách đã đặt chỗ cho chủ đề Database Storage, nhưng trang hiện chưa có nội dung để học.","[Suy luận] Sau mục này bạn biết cần tìm tài liệu ngoài nếu muốn học về lưu trữ dữ liệu, ví dụ cơ sở dữ liệu quan hệ hay object storage.","[Suy luận] Sau mục này bạn có thể quay lại kiểm tra trang khi sách cập nhật thêm bài con."],"est_hours":1.25,"lessons":[{"title":"7. Storage","est_hours":1.25,"url":"https://datkt1998.github.io/notebooks/contents/2_tools/storage/_index.html","url_status":"ok","summary_vi":"Trang mở được, có tiêu đề \"7. Database Storage\" nhưng chưa có nội dung và chưa có bài con.","summary_source":"read_page"}]},{"idx":11,"name":"Tools · 8. Cloud","summary_vi":"Mục này nói về điện toán đám mây cho Machine Learning. Hai trang AWS và GCP hiện chỉ là trang mục lục, chưa có nội dung; phần có nội dung thật là bài Vertex AI trên Google Cloud. Bài Vertex AI đi qua quy trình ML trên nền tảng này: cài đặt môi trường, chọn cách huấn luyện (AutoML, BigQuery ML, custom training), dùng Notebooks và triển khai mô hình.","goals_vi":["Sau mục này bạn làm được: mô tả các bước của quy trình ML trên Vertex AI, gồm chuẩn bị dữ liệu, huấn luyện và tinh chỉnh, phục vụ và giám sát mô hình.","Sau mục này bạn làm được: so sánh AutoML, BigQuery ML và custom training theo công sức bỏ ra, mức kiểm soát và giới hạn dữ liệu, rồi chọn cách phù hợp.","Sau mục này bạn làm được: tạo project GCP, bật billing và Vertex AI API, cài gcloud CLI và Vertex AI Python SDK.","Sau mục này bạn làm được: chọn cách làm việc với Vertex AI (Console, gcloud ai, Terraform, Python SDK, REST API) và chọn giữa Colab Enterprise với Vertex AI Workbench."],"est_hours":7.75,"lessons":[{"title":"8.1. AWS","est_hours":0.75,"url":"https://datkt1998.github.io/notebooks/contents/2_tools/cloud/aws/_index.html","url_status":"ok","summary_vi":"Trang mở được nhưng chỉ có tiêu đề mục AWS, chưa có nội dung bài học hay bài con.","summary_source":"read_page"},{"title":"8.2. GCP","est_hours":0.75,"url":"https://datkt1998.github.io/notebooks/contents/2_tools/cloud/gcp/_index.html","url_status":"ok","summary_vi":"Trang mục lục của phần Google Cloud Platform, chưa có nội dung riêng, chỉ dẫn tới bài con Vertex AI.","summary_source":"read_page"},{"title":"8.2.1. Vertex AI","est_hours":6.25,"url":"https://datkt1998.github.io/notebooks/contents/2_tools/cloud/gcp/vertex_ai/vertex_ai.html","url_status":"ok","summary_vi":"Giới thiệu Vertex AI của Google Cloud: quy trình ML, các cách huấn luyện (AutoML, BigQuery ML, custom training), cách cài đặt môi trường, Vertex AI Notebooks (Colab Enterprise và Workbench) và quy trình phát triển mô hình.","summary_source":"read_page"}]},{"idx":12,"name":"Blogs","summary_vi":"Mục Blogs gồm các bài viết ngắn về AI Agent, chiến lược vòng đời mô hình ML, kinh nghiệm thực hành Data Engineering và mô hình Pull/Push API. Phần còn lại nói về tư duy làm việc: lập trình cùng AI, tổ chức thư mục dự án ML, Dev Container trong VSCode và quản lý tài liệu theo hướng Docs as Code.","goals_vi":["Sau mục này bạn làm được: giải thích AI Agent là gì, vai trò của tool và các bước lập kế hoạch (tạo kế hoạch, kiểm tra, thực thi, tự đánh giá).","Sau mục này bạn làm được: phác thảo vòng đời của một mô hình ML, gồm huấn luyện lại tự động, staging, triển khai production và giám sát.","Sau mục này bạn làm được: áp dụng các thực hành tốt khi thiết kế pipeline dữ liệu (ETL/ELT, SCD, khử trùng lặp, kiểm tra dữ liệu) và chọn giữa kiểu Pull hoặc Push API.","Sau mục này bạn làm được: tổ chức thư mục một dự án ML và dựng môi trường phát triển bằng VSCode Dev Container.","Sau mục này bạn làm được: quản lý tài liệu dự án theo hướng Docs as Code và đặt quy tắc (rules) khi lập trình cùng AI."],"est_hours":10.5,"lessons":[{"title":"1.1. AI Agent","est_hours":1.25,"url":"https://datkt1998.github.io/notebooks/contents/3_blogs/aiml/ai_agent.html","url_status":"ok","summary_vi":"Giới thiệu nền tảng về AI Agent: agent là gì, cách tool giúp agent hành động trong môi trường và cách lập kế hoạch (tạo, kiểm tra, thực thi, tự đánh giá) để hoàn thành tác vụ nhiều bước.","summary_source":"read_page"},{"title":"2.1. ML Model Lifecycle Strategy","est_hours":1.25,"url":"https://datkt1998.github.io/notebooks/contents/3_blogs/mlops/ml-model-lifecycle-strategy.html","url_status":"ok","summary_vi":"Trình bày chiến lược MLOps để quản lý vòng đời mô hình ML, gồm huấn luyện lại và kiểm định tự động, R&D cho các phiên bản lớn, review và staging, triển khai production và giám sát.","summary_source":"read_page"},{"title":"3.1. Best Practice Data Engineering","est_hours":2.0,"url":"https://datkt1998.github.io/notebooks/contents/3_blogs/engineering/best_practice_data_engineering.html","url_status":"ok","summary_vi":"Tổng hợp các thực hành tốt trong Data Engineering: chọn kiến trúc và công cụ, thiết kế pipeline (ETL/ELT, SCD, khử trùng lặp), kiểm tra dữ liệu và điều phối workflow.","summary_source":"read_page"},{"title":"3.2. Pull & Push API","est_hours":1.25,"url":"https://datkt1998.github.io/notebooks/contents/3_blogs/engineering/pull_push_api.html","url_status":"ok","summary_vi":"So sánh hai kiểu thiết kế Pull API và Push API, cách hoạt động, ưu nhược điểm, kèm ví dụ hệ thống gửi tin tức và cách áp dụng trên cloud (GCP Pub/Sub) so với on-premise.","summary_source":"read_page"},{"title":"4.1. Code with AI","est_hours":0.75,"url":"https://datkt1998.github.io/notebooks/contents/3_blogs/mindset/code_with_ai.html","url_status":"ok","summary_vi":"Đưa ra bộ quy tắc (prompt system) khi lập trình cùng AI: cung cấp bối cảnh dev, theo dõi tech stack và coding pattern, lưu lịch sử phát triển và giữ chuẩn chất lượng code.","summary_source":"read_page"},{"title":"4.2. ML Project Structure","est_hours":1.25,"url":"https://datkt1998.github.io/notebooks/contents/3_blogs/mindset/ml_folder_structure.html","url_status":"ok","summary_vi":"Hướng dẫn cấu trúc thư mục một dự án ML, tách riêng data, notebook, source code, config, test và file triển khai, kèm mẫu .gitignore và .gcloudignore.","summary_source":"read_page"},{"title":"4.3. VSCode Dev Containers","est_hours":2.0,"url":"https://datkt1998.github.io/notebooks/contents/3_blogs/mindset/vscode_dev_container/DevContainers.html","url_status":"ok","summary_vi":"Hướng dẫn dựng VSCode Dev Container cho môi trường phát triển ML bằng Python, gồm yêu cầu cài đặt, Dockerfile mẫu, cấu hình devcontainer.json và cách build container.","summary_source":"read_page"},{"title":"4.4. Documents as Code","est_hours":0.75,"url":"https://datkt1998.github.io/notebooks/contents/3_blogs/mindset/docs_as_code.html","url_status":"ok","summary_vi":"Hướng dẫn tổ chức tài liệu cho dự án Data/MLOps theo hướng Docs as Code (lưu tài liệu trong Git cùng code), mỗi repo cần những tài liệu gì và đặt tài liệu kiến trúc, triển khai, nghiệp vụ ở đâu.","summary_source":"read_page"}]}],"arrows":[{"from":1,"to":2,"label_vi":"Toán thống kê → xử lý dữ liệu","why_vi":"Mục 2 dùng trực tiếp phần thống kê mô tả và kiểm định giả thuyết của bài \"1.3. Distribution and Statistic\" khi làm EDA, tính khoảng tin cậy và chạy t-test, chi-square, ANOVA, còn đại số tuyến tính của bài \"1.1. Linear Algebra\" là nền để hiểu PCA, SVD, LDA và các độ đo khoảng cách dùng trong feature scaling và Pairwise Metrics. Tuy vậy, mục 2 chủ yếu thực hành với pandas, scikit-learn và feature-engine, nên phần đạo hàm, tối ưu và hai bài 1.4, 1.5 (chưa có nội dung) gần như chưa được dùng ở đây.","checkpoint_vi":["Tính được trung bình, trung vị, phương sai, độ lệch chuẩn của một cột số bằng NumPy và giải thích được khi nào trung vị phản ánh dữ liệu tốt hơn trung bình (ví dụ khi có ngoại lai).","Phát biểu được giả thuyết H0/H1 cho một ví dụ đơn giản và giải thích ý nghĩa của p-value so với ngưỡng 0.05.","Tính bằng NumPy khoảng cách Euclidean và độ tương đồng cosine giữa hai vector, và nói được vì sao hai đặc trưng có thang đo khác nhau (ví dụ tuổi và thu nhập) làm sai lệch khoảng cách Euclidean."]},{"from":2,"to":3,"label_vi":"Dữ liệu sạch vào mô hình","why_vi":"Mục 2 dạy bạn biến dữ liệu thô thành đặc trưng sạch (xử lý thiếu, mã hóa, chuẩn hóa, giảm chiều bằng PCA/LDA) và chọn độ đo đánh giá. Mục 3 dùng trực tiếp các kỹ năng này để huấn luyện và so sánh mô hình ML. Riêng phần Deep Learning, NLP và LLM ở cuối mục 3 chỉ dùng lại một phần nhỏ: chủ yếu là các độ đo phân loại và tư duy chia train/test.","checkpoint_vi":["Tự viết một pipeline scikit-learn trên một bộ dữ liệu bảng: điền giá trị thiếu, mã hóa biến phân loại, chuẩn hóa đặc trưng, rồi chia train/test mà không bị rò rỉ dữ liệu.","Tính và giải thích được accuracy, precision, recall, F1, ROC-AUC cho bài toán phân loại và MAE, RMSE, R² cho bài toán hồi quy, đồng thời nói được khi nào dùng độ đo nào (ví dụ dữ liệu mất cân bằng).","Chạy PCA để giảm chiều một bộ dữ liệu và nói được tỉ lệ phương sai được giữ lại, đồng thời giải thích PCA khác LDA ở điểm nào."]},{"from":3,"to":4,"label_vi":"Từ lý thuyết sang dựng máy","why_vi":"Mối liên hệ ở đây khá lỏng: mục 3 là lý thuyết thuật toán, còn mục 4 chuyển sang dựng máy chủ Linux, nên không cần nhớ hết công thức mới đi tiếp được. Điều mục 3 để lại cho mục 4 là bạn đã biết huấn luyện CNN, Transformer hay chạy RAG cần những gì (GPU, thư viện Python, môi trường riêng cho từng dự án), từ đó hiểu vì sao cần cài GPU, quản lý môi trường và Docker trong \"1.1. AI/ML System (Linux)\" và \"1.2. Ubuntu MLOps Server Setup\".","checkpoint_vi":["Tự huấn luyện được một CNN nhỏ có data augmentation hoặc transfer learning, và nói được lúc nào việc huấn luyện cần GPU, lúc nào chạy CPU vẫn đủ.","Liệt kê được các thư viện Python mà một pipeline RAG (ví dụ trong bài \"3.6.4.10. (Lab) RAG with LangChain\") cần cài, và giải thích vì sao nên tách mỗi dự án thành một môi trường riêng.","Chạy lại được một notebook ở mục 3 (ML, DL hoặc RAG) từ đầu tới cuối mà không bị lỗi thiếu thư viện, rồi ghi lại phiên bản Python và các gói đã dùng."]},{"from":4,"to":5,"label_vi":"Có máy chủ, giờ viết code","why_vi":"Mục System cho bạn một máy chủ Linux đã cài Python, GPU và môi trường dự án, truy cập được qua SSH. Mục Programming dùng ngay máy đó để viết Python, quản lý môi trường bằng uv và chạy SQL/MongoDB; tuy vậy mối nối chỉ ở mức vừa phải vì đây là bước chuyển từ dựng hạ tầng sang học lập trình, và hai bài Bash, Linux Command của mục sau lại trùng chủ đề với các lệnh Linux bạn vừa học.","checkpoint_vi":["SSH được vào máy chủ Linux của mình và chạy `python --version` để xem phiên bản Python.","Tạo được một môi trường Python riêng cho một dự án, cài một gói vào đó và kích hoạt hoặc thoát môi trường mà không ảnh hưởng tới Python hệ thống.","Dùng lệnh Linux để tạo thư mục, di chuyển và xóa file, xem tiến trình đang chạy (ps/top) và dừng một tiến trình bằng kill."]},{"from":5,"to":6,"label_vi":"Từ Python sang framework","why_vi":"Mục 2 cho bạn nền Python (class, decorator, kiểu dữ liệu) và cách quản lý môi trường bằng uv. Mục 3 cần đúng những thứ này: Pydantic BaseModel là class có type hint và validator dùng decorator, Pytest và spaCy phải được cài vào môi trường trước khi chạy. Riêng SQL, MongoDB, Bash gần như không được dùng lại trực tiếp ở mục 3, nên phần nối giữa hai mục chủ yếu nằm ở Python.","checkpoint_vi":["Tự viết được một class Python có type hint cho các thuộc tính và một decorator đơn giản bọc quanh một hàm.","Tạo được project mới bằng uv, thêm thư viện (ví dụ pydantic, pytest, spacy) vào pyproject.toml và chạy được script trong môi trường đó.","Đọc được một file CSV bằng pandas và viết được hàm Python nhận vào dict/list rồi trả về kết quả, để sau này dùng Pydantic kiểm tra dữ liệu và viết test cho hàm đó."]},{"from":6,"to":7,"label_vi":"Từ framework sang xử lý dữ liệu","why_vi":"Mục Frameworks và mục Engineering chỉ liên quan với nhau ở mức vừa phải. Phần dùng lại được nhiều nhất là cách kiểm tra dữ liệu bằng Pydantic và cách viết test bằng Pytest, vì bạn sẽ gặp lại hai việc này khi làm tests trong dbt, assertions trong Dataform và khi đọc, kiểm tra dữ liệu bằng pandas trước khi chuyển sang Polars hay PySpark. Còn spaCy (NLP) gần như không được dùng ở mục sau, vì mục sau chuyển sang các công cụ biến đổi dữ liệu bằng SQL và DataFrame.","checkpoint_vi":["Viết được một Pydantic BaseModel có ít nhất một field_validator, rồi dùng nó để kiểm tra từng dòng của một file CSV đọc bằng pandas và báo ra những dòng lỗi.","Viết và chạy được bằng lệnh pytest một file test có ít nhất 2 hàm test cho một hàm biến đổi dữ liệu do bạn tự viết.","Dùng pandas để đọc, lọc, groupby và join hai DataFrame, và tự viết được câu SQL SELECT ... GROUP BY ... JOIN cho kết quả tương đương."]},{"from":7,"to":8,"label_vi":"Có pipeline, giờ tự động hóa","why_vi":"Mục 4 cho bạn các bước biến đổi dữ liệu thật (dbt run/test, job PySpark, script Polars, lịch chạy Dataform). Mục 5 dùng chính những bước đó làm task để Airflow lập lịch, Docker đóng gói và Makefile tự động hóa. Tuy vậy mối nối này chỉ ở mức vừa phải: phần Git và Docker không cần kiến thức của mục 4, và từ 5.1.3 trở đi sách chỉ có tiêu đề nên bạn phải học thêm từ tài liệu chính thức.","checkpoint_vi":["Chạy được một dự án dbt từ dòng lệnh bằng `dbt run` rồi `dbt test`, và nói được thứ tự phụ thuộc giữa các model (đây là thứ Airflow sẽ biến thành DAG).","Viết một script PySpark hoặc Polars đọc file, lọc, groupBy và ghi kết quả ra file, chạy được bằng một lệnh `python ten_script.py` mà không cần mở notebook.","Chia pipeline của bạn thành các bước rời (nạp dữ liệu, biến đổi, kiểm thử, xuất kết quả) và ghi rõ đầu vào, đầu ra của từng bước, để có sẵn danh sách task cho Airflow/Makefile."]},{"from":8,"to":9,"label_vi":"Đóng gói xong, giờ mở API","why_vi":"Mục MLOps cho bạn Docker, docker-compose, Makefile và Git. Đây là các công cụ để quản lý mã, đóng gói và chạy một ứng dụng FastAPI hay Streamlit mà bạn sẽ viết ở mục sau. Tuy vậy, mối liên hệ chỉ ở mức vừa phải: để học FastAPI bạn chủ yếu cần Python, còn Airflow, Jenkins, Kubernetes, Terraform, Grafana và Prometheus gần như không được dùng trực tiếp trong mục WebAPI.","checkpoint_vi":["Tự viết được một Dockerfile cho một script Python nhỏ, build image rồi chạy container có mở cổng (ví dụ -p 8000:8000) và truy cập được từ trình duyệt.","Tạo được nhánh tính năng theo GitHub-flow, commit, merge vào nhánh chính, và có file .gitignore loại bỏ thư mục môi trường ảo cùng file dữ liệu lớn.","Viết được Makefile có ít nhất hai lệnh (ví dụ make install và make run) để cài thư viện từ requirements.txt và chạy chương trình."]},{"from":9,"to":10,"label_vi":"Từ API sang lưu trữ dữ liệu","why_vi":"Ở mục WebAPI, bài 6.2.18. Small App Example đã cho bạn dùng SQLAlchemy và SQLite để lưu dữ liệu cho một ứng dụng CRUD. Đây là phần có liên quan gần nhất tới chủ đề Database Storage. Tuy vậy, mối nối này khá yếu vì trang \"7. Storage\" hiện chưa có nội dung, nên bạn sẽ phải tự tìm tài liệu ngoài để học tiếp.","checkpoint_vi":["Tự viết được một API FastAPI có path parameter, query parameter và request body được kiểm tra bằng Pydantic, rồi chạy nó bằng fastapi dev.","Làm lại được ứng dụng CRUD trong 6.2.18. Small App Example: tạo, đọc, sửa, xóa bản ghi trong SQLite qua SQLAlchemy và kiểm tra được dữ liệu vẫn còn sau khi khởi động lại server.","Giải thích được bằng lời của mình vì sao ứng dụng cần một cơ sở dữ liệu thay vì lưu dữ liệu trong biến Python, và kể ra được ít nhất một loại lưu trữ khác ngoài SQLite (ví dụ PostgreSQL hoặc object storage)."]},{"from":10,"to":11,"label_vi":"Từ lưu trữ lên đám mây","why_vi":"Mục 7. Storage hiện chưa có nội dung nên không trực tiếp chuẩn bị kiến thức cho mục Cloud; mối nối ở đây yếu và chủ yếu dựa vào thứ tự gốc của sách. [Suy luận] Nếu bạn tự tìm hiểu thêm về cơ sở dữ liệu và object storage từ tài liệu ngoài, kiến thức đó sẽ giúp ích khi bài 8.2.1. Vertex AI nói đến chuẩn bị dữ liệu và BigQuery ML.","checkpoint_vi":["Bạn đã mở trang 7. Storage và xác nhận nó chưa có bài con, đồng thời ghi lại để quay lại kiểm tra khi sách cập nhật.","[Suy luận] Bạn giải thích được bằng lời của mình sự khác nhau giữa cơ sở dữ liệu quan hệ (ví dụ bảng SQL) và object storage (lưu file như ảnh, CSV), dựa trên tài liệu ngoài.","Bạn có sẵn một tài khoản Google (hoặc sẵn sàng tạo) để tạo project GCP và bật billing khi bắt đầu bài 8.2.1. Vertex AI."]},{"from":11,"to":12,"label_vi":"Từ nền tảng sang tư duy","why_vi":"Ở mục Cloud, bài Vertex AI cho bạn thấy các bước huấn luyện, triển khai và giám sát mô hình trên một nền tảng thật. Bài \"2.1. ML Model Lifecycle Strategy\" bên Blogs sẽ dùng lại các bước này. Các bài còn lại trong Blogs (AI Agent, Data Engineering, Dev Container, Docs as Code) gần như không phụ thuộc vào Cloud. Vì vậy mối nối giữa hai mục khá lỏng, chủ yếu là chuyển từ học một công cụ cụ thể sang đọc về cách làm việc nói chung.","checkpoint_vi":["Kể đúng thứ tự các bước của quy trình ML trên Vertex AI: chuẩn bị dữ liệu, huấn luyện và tinh chỉnh, phục vụ mô hình, giám sát.","Chọn được giữa AutoML, BigQuery ML và custom training cho một bài toán cụ thể, và giải thích lý do theo công sức bỏ ra, mức kiểm soát và giới hạn dữ liệu.","Tự tạo một project GCP, bật Vertex AI API, cài gcloud CLI và Vertex AI Python SDK, rồi chạy thử một lệnh để kiểm tra kết nối."]}]}
+</script>
+<script>
+{
+const KEY='dnb-roadmap-v2';
+const $=id=>document.getElementById(id);
+let D={sections:[],arrows:[]};
+try{D=JSON.parse($('data').textContent)}catch(e){$('list').textContent='Không đọc được dữ liệu lộ trình.'}
+const SEC=Array.isArray(D.sections)?D.sections:[];
+const ARR=Array.isArray(D.arrows)?D.arrows:[];const arrowFrom={};ARR.forEach(a=>{arrowFrom[a.from]=a});
+const LESSONS=[];SEC.forEach((s,si)=>(s.lessons||[]).forEach((l,li)=>LESSONS.push({si:si,li:li,l:l,n:LESSONS.length})));
+const TOTAL=LESSONS.length;
+const lessonKeys=new Set(LESSONS.map(x=>x.l.url));
+const cpKeys=new Set();ARR.forEach(a=>(a.checkpoint_vi||[]).forEach((c,j)=>cpKeys.add(a.from+'-'+j)));
+const colorOf=s=>s.name.indexOf('Theory')===0?'var(--blue)':s.name.indexOf('Tools')===0?'var(--green)':'var(--red)';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const isDateStr=v=>typeof v==='string'&&v.length<=40;
+function norm(r){
+  const out={v:2,done:{},cp:{},hours:{},ts:0};
+  if(!r||typeof r!=='object'||Array.isArray(r))return null;
+  if(r.done&&typeof r.done==='object')for(const k of Object.keys(r.done))if(lessonKeys.has(k)&&r.done[k])out.done[k]=isDateStr(r.done[k])?r.done[k]:today();
+  if(r.cp&&typeof r.cp==='object')for(const k of Object.keys(r.cp))if(cpKeys.has(k)&&r.cp[k])out.cp[k]=true;
+  if(r.hours&&typeof r.hours==='object')for(const k of Object.keys(r.hours)){const v=Math.round((Number(r.hours[k])||0)*100)/100;if(lessonKeys.has(k)&&v>0)out.hours[k]=v}
+  out.ts=Number(r.ts)||0;
+  return out;
+}
+let S={v:2,done:{},cp:{},hours:{},ts:0};
+let canStore=true;
+try{const raw=localStorage.getItem(KEY);if(raw){const n=norm(JSON.parse(raw));if(n)S=n}}catch(e){canStore=false}
+const saved=$('saved');
+function persist(){
+  S.ts=Date.now();
+  try{localStorage.setItem(KEY,JSON.stringify(S));canStore=true;saved.textContent='Đã lưu trên trình duyệt này'}
+  catch(e){canStore=false;saved.textContent='Trình duyệt không cho lưu. Hãy dùng "Xuất tiến độ" để giữ lại.'}
+}
+if(!canStore)saved.textContent='Trình duyệt không cho lưu. Hãy dùng "Xuất tiến độ" để giữ lại.';
+
+const round2=n=>Math.round((Number(n)||0)*100)/100;
+const fmtH=n=>String(round2(n));
+const getH=url=>round2(S.hours[url]||0);
+const lessonEst=l=>round2(l.est_hours||0);
+const secDone=si=>(SEC[si].lessons||[]).filter(l=>S.done[l.url]).length;
+const secEst=si=>round2((SEC[si].lessons||[]).reduce((a,l)=>a+lessonEst(l),0)||SEC[si].est_hours||0);
+const secLogged=si=>round2((SEC[si].lessons||[]).reduce((a,l)=>a+getH(l.url),0));
+const secEff=si=>round2((SEC[si].lessons||[]).reduce((a,l)=>a+Math.min(getH(l.url),lessonEst(l)),0));
+const secRem=si=>round2((SEC[si].lessons||[]).reduce((a,l)=>a+Math.max(0,lessonEst(l)-getH(l.url)),0));
+const TOTAL_EST=round2(LESSONS.reduce((a,x)=>a+lessonEst(x.l),0));
+const curIdx=()=>{for(let i=0;i<SEC.length;i++)if(secDone(i)<(SEC[i].lessons||[]).length)return i;return SEC.length};
+const nextLesson=()=>{for(const x of LESSONS)if(!S.done[x.l.url])return x;return null};
+const openSet=new Set();
+let lastCur=-1;
+let editUrl=null;
+
+function h(tag,attrs,kids){
+  const el=document.createElement(tag);
+  if(attrs)for(const k of Object.keys(attrs)){const v=attrs[k];if(v===false||v==null)continue;
+    if(k==='text')el.textContent=v;else if(k==='class')el.className=v;else if(k==='style')el.setAttribute('style',v);else if(k.indexOf('data-')===0)el.setAttribute(k,v);else if(k in el&&typeof v!=='string'){el[k]=v}else el.setAttribute(k,v)}
+  if(kids)kids.forEach(c=>{if(c!=null&&c!==false)el.appendChild(typeof c==='string'?document.createTextNode(c):c)});
+  return el;
+}
+const hoursTxt=x=>x<1?'dưới 1 giờ':'khoảng '+fmtH(x)+' giờ';
+
+function renderTop(){
+  const n=Object.keys(S.done).length,ci=curIdx(),nx=nextLesson();
+  const totLogged=round2(LESSONS.reduce((a,x)=>a+getH(x.l.url),0));
+  const totEff=round2(LESSONS.reduce((a,x)=>a+Math.min(getH(x.l.url),lessonEst(x.l)),0));
+  const totRem=round2(LESSONS.reduce((a,x)=>a+Math.max(0,lessonEst(x.l)-getH(x.l.url)),0));
+  const hrPct=TOTAL_EST?Math.round(totEff/TOTAL_EST*100):0;
+  const lsPct=TOTAL?Math.round(n/TOTAL*100):0;
+  $('hrPct').textContent=hrPct+'%';
+  $('hrAll').textContent=fmtH(totLogged)+' / '+fmtH(TOTAL_EST)+' giờ';
+  $('hrBar').style.width=Math.min(100,TOTAL_EST?totEff/TOTAL_EST*100:0)+'%';
+  $('pct').textContent=lsPct+'%';
+  $('cntAll').textContent=n+' / '+TOTAL+' bài đã học';
+  $('lsBar').style.width=(TOTAL?n/TOTAL*100:0)+'%';
+  const cpN=Object.keys(S.cp).length;
+  $('hrRemain').textContent='Còn lại: '+fmtH(totRem)+' giờ · '+cpN+' / '+cpKeys.size+' câu tự kiểm tra';
+  $('curSt').textContent=ci<SEC.length?'Trạm '+(ci+1)+': '+SEC[ci].name:'Đã tới đích';
+  const ne=$('nxt');ne.textContent='';
+  if(nx)ne.appendChild(h('a',{href:nx.l.url,target:'_blank',rel:'noopener',text:nx.l.title}));else ne.textContent='Hoàn thành toàn bộ sách';
+  $('doneNext').disabled=!nx;
+  $('goalTxt').textContent=ci>=SEC.length?'Bạn đã học xong tất cả '+TOTAL+' bài của 12 mục. Chúc mừng bạn đã tới đích!':'Học xong tất cả '+TOTAL+' bài của 12 mục là tới đích. Còn '+(TOTAL-n)+' bài và '+fmtH(totRem)+' giờ nữa.';
+}
+
+function renderOverview(){
+  const ob=$('ovBody'),of=$('ovFoot');
+  if(!ob||!of)return;
+  const bFrag=document.createDocumentFragment();
+  let totD=0,totAll=0,totLog=0,totEff=0,totRem=0;
+  SEC.forEach((s,si)=>{
+    const all=(s.lessons||[]).length,d=secDone(si),lsPct=all?Math.round(d/all*100):0;
+    const est=secEst(si),logged=secLogged(si),eff=secEff(si),rem=secRem(si);
+    const hrPct=est?Math.round(eff/est*100):0;
+    totD+=d;totAll+=all;totLog=round2(totLog+logged);totEff=round2(totEff+eff);totRem=round2(totRem+rem);
+    const tr=h('tr',null,[
+      h('td',null,[h('a',{class:'ov-link',href:'#sec-'+s.idx,'data-go-sec':String(si),style:'--c:'+colorOf(s)},[h('span',{class:'ov-dot'}),'Trạm '+s.idx+': '+s.name])]),
+      h('td',{text:d+' / '+all+' bài ('+lsPct+'%)'}),
+      h('td',{text:fmtH(logged)+' / '+fmtH(est)+'h'}),
+      h('td',{text:fmtH(rem)+'h'}),
+      h('td',null,[h('div',{class:'ov-bar'},[h('div',{class:'pb hr'},[h('b',{style:'width:'+Math.min(100,est?eff/est*100:0)+'%'})]),h('span',{text:hrPct+'%'})])])
+    ]);
+    bFrag.appendChild(tr);
+  });
+  ob.textContent='';ob.appendChild(bFrag);
+  const totLsPct=totAll?Math.round(totD/totAll*100):0;
+  const totHrPct=TOTAL_EST?Math.round(totEff/TOTAL_EST*100):0;
+  $('ovSum').textContent=fmtH(totLog)+' / '+fmtH(TOTAL_EST)+' giờ ('+totHrPct+'%) · '+totD+' / '+totAll+' bài ('+totLsPct+'%)';
+  of.textContent='';
+  of.appendChild(h('tr',null,[
+    h('td',{text:'Tổng cộng (12 chương)'}),
+    h('td',{text:totD+' / '+totAll+' bài ('+totLsPct+'%)'}),
+    h('td',{text:fmtH(totLog)+' / '+fmtH(TOTAL_EST)+'h'}),
+    h('td',{text:fmtH(totRem)+'h'}),
+    h('td',null,[h('div',{class:'ov-bar'},[h('div',{class:'pb hr'},[h('b',{style:'width:'+Math.min(100,TOTAL_EST?totEff/TOTAL_EST*100:0)+'%'})]),h('span',{text:totHrPct+'%'})])])
+  ]));
+}
+
+function arrowCard(a,on){
+  const items=(a.checkpoint_vi||[]).map((c,j)=>{const k=a.from+'-'+j,id='cp'+k,ok=!!S.cp[k];
+    return h('li',{class:ok?'ok':''},[h('label',{for:id},[h('input',{type:'checkbox',id:id,'data-c':k,checked:ok}),h('span',{text:c})])])});
+  return h('div',{class:'arrow'+(on?' on':''),id:'arrow-'+a.from},[
+    h('p',{class:'ah'},[h('span',{text:'Mũi tên '+a.from+' → '+a.to+': '}),a.label_vi]),
+    h('p',{text:a.why_vi}),
+    h('p',{style:'font-weight:700;margin-bottom:6px',text:'Tự kiểm tra trước khi sang mục '+a.to+':'}),
+    h('ul',null,items)]);
+}
+
+function renderList(){
+  const ci=curIdx(),nx=nextLesson(),list=$('list');
+  if(ci!==lastCur){if(ci<SEC.length)openSet.add(ci);lastCur=ci}
+  const frag=document.createDocumentFragment();
+  SEC.forEach((s,si)=>{
+    const ls=s.lessons||[],d=secDone(si),all=ls.length,full=all>0&&d===all;
+    const lsPct=all?Math.round(d/all*100):0;
+    const est=secEst(si),logged=secLogged(si),eff=secEff(si),rem=secRem(si);
+    const hrPct=est?Math.round(eff/est*100):0;
+    const det=h('details',{class:'st'+(full?' done':'')+(si===ci?' cur':''),id:'sec-'+s.idx,style:'--c:'+colorOf(s),'data-si':String(si)});
+    if(openSet.has(si))det.open=true;
+    det.appendChild(h('summary',null,[
+      h('span',{class:'dot',text:full?'✓':String(s.idx)}),
+      h('span',null,[h('span',{class:'sname',text:'Trạm '+s.idx+': '+s.name}),h('br'),h('span',{class:'meta',text:'Ước tính '+hoursTxt(est)+' · '+all+' bài'+(si===ci?' · Bạn ở đây':'')})]),
+      h('span',{class:'cnt'},[
+        h('span',{class:'cnt-row'},[d+' / '+all+' bài ('+lsPct+'%)',h('div',{class:'pb'},[h('b',{style:'width:'+(all?d/all*100:0)+'%'})])]),
+        h('span',{class:'cnt-row'},[fmtH(logged)+' / '+fmtH(est)+'h ('+hrPct+'%)',h('div',{class:'pb hr'},[h('b',{style:'width:'+Math.min(100,est?eff/est*100:0)+'%'})])])
+      ])]));
+    const body=h('div',{class:'body'},[
+      h('p',{text:s.summary_vi}),
+      h('div',{class:'sec-stats'},[
+        h('span',null,['Bài học: ',h('strong',{text:d+' / '+all+' bài ('+lsPct+'%)'})]),
+        h('span',null,['Giờ học: ',h('strong',{text:fmtH(logged)+' / '+fmtH(est)+' giờ ('+hrPct+'%)'})]),
+        h('span',null,['Còn lại: ',h('strong',{text:fmtH(rem)+' giờ'})])
+      ]),
+      h('p',{style:'font-weight:700;margin-bottom:4px',text:'Mục tiêu'}),
+      h('ul',{class:'goals'},(s.goals_vi||[]).map(g=>h('li',{text:g}))),
+      h('ul',{class:'ls'},ls.map(l=>{const x=LESSONS.find(z=>z.l===l),ok=!!S.done[l.url],id='ls'+x.n;
+        const tags=[];
+        if(l.url_status&&l.url_status!=='ok')tags.push(h('span',{class:'tag bad',text:'link lỗi'}));
+        if(ok)tags.push(h('span',{class:'tag date',text:'Xong '+S.done[l.url]}));
+        const lest=lessonEst(l),llog=getH(l.url),lrem=round2(Math.max(0,lest-llog)),lover=round2(Math.max(0,llog-lest));
+        const lpct=lest?Math.min(100,Math.round(llog/lest*100)):0;
+        const hTxt=lover>0?(fmtH(llog)+' / '+fmtH(lest)+'h · Vượt +'+fmtH(lover)+'h (100%)'):(llog>=lest&&lest>0?(fmtH(llog)+' / '+fmtH(lest)+'h · Đủ giờ (100%)'):(fmtH(llog)+' / '+fmtH(lest)+'h · Còn '+fmtH(lrem)+'h ('+lpct+'%)'));
+        const hBar=h('div',{class:'lpb'},[h('b',{style:'width:'+lpct+'%'})]);
+        const hControls=editUrl===l.url
+          ?[h('span',{text:'Tổng giờ:'}),h('input',{type:'text',inputmode:'text',autocomplete:'off',class:'hin',title:'Nhập: 1.5 · 1,5 · 1h30 · 1g30p · 90p · 1:30',value:fmtH(llog),'data-set-in':l.url,'aria-label':'Sửa tổng số giờ cho '+l.title}),h('button',{type:'button',class:'hbtn','data-save':l.url,text:'Lưu'}),h('button',{type:'button',class:'hbtn ghost','data-cancel':l.url,text:'Hủy'})]
+          :[h('input',{type:'text',inputmode:'text',autocomplete:'off',class:'hin',title:'Nhập: 1.5 · 1,5 · 1h30 · 1g30p · 90p · 1:30',placeholder:'+ giờ (VD: 1h30, 1,5)','data-add-in':l.url,'aria-label':'Nhập số giờ vừa học cho '+l.title}),h('button',{type:'button',class:'hbtn','data-add':l.url,text:'+ Thêm'}),h('button',{type:'button',class:'hbtn ghost','data-edit':l.url,text:'Sửa'})];
+        return h('li',{class:(ok?'ok':'')+(nx&&nx.l===l?' nx':'')},[
+          h('input',{type:'checkbox',id:id,'data-k':l.url,checked:ok,'aria-label':'Đã học '+l.title}),
+          h('div',null,[h('a',{class:'lt',href:l.url,target:'_blank',rel:'noopener',text:l.title})].concat(tags,[
+            h('span',{class:'sum',text:l.summary_vi||''}),
+            h('div',{class:'lhour'},[h('span',{class:'hpill'+(llog>=lest&&lest>0?' done':'')},[hTxt,hBar])].concat(hControls))
+          ]))])}))]);
+    det.appendChild(body);
+    frag.appendChild(det);
+    const a=arrowFrom[s.idx];
+    if(a&&si<SEC.length-1)frag.appendChild(arrowCard(a,si<ci));
+  });
+  list.textContent='';list.appendChild(frag);
+}
+
+function wrapWords(t,max){const out=[];let line='';String(t).split(/\s+/).forEach(w=>{if(line&&(line+' '+w).length>max){out.push(line);line=w}else line=line?line+' '+w:w});if(line)out.push(line);return out}
+
+const svg=$('msvg');
+function drawMap(){
+  const N=SEC.length,step=190,m=90,W=m*2+N*step,H=232,y=90,ci=curIdx();
+  const X=i=>m+i*step;
+  let s='<defs><marker id="ahOn" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker><marker id="ahOff" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--off)"/></marker></defs>';
+  for(let i=0;i<N;i++){
+    const on=i<ci,x1=X(i)+18,x2=X(i+1)-(i===N-1?24:20);
+    const col=on?colorOf(SEC[i]):'var(--off)';
+    s+='<line x1="'+x1+'" y1="'+y+'" x2="'+x2+'" y2="'+y+'" stroke="'+col+'" stroke-width="'+(on?8:5)+'" stroke-linecap="round" marker-end="url(#'+(on?'ahOn':'ahOff')+')"/>';
+    const a=i<N-1?arrowFrom[SEC[i].idx]:null;
+    if(a){
+      const lines=wrapWords(a.label_vi,22),mx=(X(i)+X(i+1))/2;
+      let t='<text class="al'+(on?'':' dim')+'" text-anchor="middle">';
+      lines.forEach((ln,k)=>{t+='<tspan x="'+mx+'" y="'+(y-18-(lines.length-1-k)*15)+'">'+esc(ln)+'</tspan>'});
+      t+='</text>';
+      s+='<a href="#arrow-'+a.from+'" data-go="arrow-'+a.from+'" data-si="'+i+'"><title>'+esc('Mũi tên '+a.from+' → '+a.to+': '+a.label_vi)+'</title>'+t+'</a>';
+    }
+  }
+  for(let i=0;i<=N;i++){
+    const x=X(i),goal=i===N;
+    if(goal){
+      const reached=ci>=N;
+      if(reached)s+='<circle class="pulse" cx="'+x+'" cy="'+y+'" r="26" fill="var(--ink)" opacity=".2"/>';
+      s+='<circle cx="'+x+'" cy="'+y+'" r="16" fill="'+(reached?'var(--ink)':'var(--bg)')+'" stroke="var(--ink)" stroke-width="5"/>';
+      s+='<text class="sn" text-anchor="middle"><tspan x="'+x+'" y="'+(y+42)+'">Đích: hoàn thành</tspan><tspan x="'+x+'" y="'+(y+58)+'">toàn bộ sách</tspan></text>';
+      if(reached)s+='<text class="here" text-anchor="middle" x="'+x+'" y="'+(y+114)+'">Bạn ở đây</text>';
+      continue;
+    }
+    const sec=SEC[i],col=colorOf(sec),all=(sec.lessons||[]).length,d=secDone(i),full=all>0&&d===all,cur=i===ci;
+    const parts=sec.name.split(' · ');
+    let st='';
+    if(cur)st+='<circle class="pulse" cx="'+x+'" cy="'+y+'" r="24" fill="'+col+'" opacity=".25"/>';
+    st+='<circle cx="'+x+'" cy="'+y+'" r="13" fill="'+(full?col:'var(--bg)')+'" stroke="'+col+'" stroke-width="5"/>';
+    if(full)st+='<text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" style="fill:#fff;font-size:12px;font-weight:800">✓</text>';
+    st+='<text class="sn'+(full||cur?'':' dim')+'" text-anchor="middle">';
+    parts.forEach((p,k)=>{st+='<tspan x="'+x+'" y="'+(y+42+k*16)+'">'+esc(p)+'</tspan>'});
+    st+='</text>';
+    st+='<text class="pg" text-anchor="middle" x="'+x+'" y="'+(y+42+parts.length*16+2)+'">'+d+' / '+all+' bài</text>';
+    st+='<text class="pg" text-anchor="middle" x="'+x+'" y="'+(y+42+parts.length*16+18)+'">'+fmtH(secLogged(i))+' / '+fmtH(secEst(i))+'h</text>';
+    if(cur)st+='<text class="here" text-anchor="middle" x="'+x+'" y="'+(y+114)+'" style="fill:'+col+'">▲ Bạn ở đây</text>';
+    s+='<a href="#sec-'+sec.idx+'" data-go="sec-'+sec.idx+'" data-si="'+i+'"><title>'+esc('Trạm '+sec.idx+': '+sec.name)+'</title>'+st+'</a>';
+  }
+  svg.setAttribute('width',W);svg.setAttribute('height',H);svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  svg.innerHTML=s;
+  return X(Math.min(ci,N));
+}
+
+let firstDraw=true;
+function render(){
+  renderTop();renderOverview();renderList();
+  const cx=drawMap();
+  if(firstDraw){firstDraw=false;const sc=$('scroll');sc.scrollLeft=Math.max(0,cx-sc.clientWidth/2)}
+}
+
+function refocus(id){const el=document.getElementById(id);if(el)el.focus({preventScroll:true})}
+function refocusAttr(attr,val){const el=Array.from($('list').querySelectorAll('['+attr+']')).find(x=>x.getAttribute(attr)===val);if(el)el.focus({preventScroll:true})}
+// Đọc số giờ: "1.5", "1,5", "2", "1h30", "1h30p", "1g30", "1 giờ 30 phút", "90p", "90m", "45 phút", "1:30"
+function parseHours(raw){
+  let s=String(raw==null?'':raw).trim().toLowerCase().replace(/\s+/g,'');
+  if(!s)return NaN;
+  s=s.replace(/giờ|gio|tiếng|tieng/g,'h').replace(/phút|phut|ph/g,'p').replace(/g/g,'h').replace(/m(in)?/g,'p');
+  let m;
+  if((m=s.match(/^(\d+(?:[.,]\d+)?)$/)))return Number(m[1].replace(',','.'));
+  if((m=s.match(/^(\d+):([0-5]?\d)$/)))return Number(m[1])+Number(m[2])/60;
+  if((m=s.match(/^(\d+(?:[.,]\d+)?)h(?:(\d+)p?)?$/)))return Number(m[1].replace(',','.'))+(m[2]?Number(m[2])/60:0);
+  if((m=s.match(/^(\d+(?:[.,]\d+)?)p$/)))return Number(m[1].replace(',','.'))/60;
+  return NaN;
+}
+function markInput(attr,url,bad){
+  const inp=Array.from($('list').querySelectorAll('['+attr+']')).find(x=>x.getAttribute(attr)===url);
+  if(!inp)return;
+  inp.classList.toggle('err',bad);
+  if(bad){inp.title='Không hiểu "'+inp.value+'". Nhập: 1.5 · 1,5 · 1h30 · 1g30p · 90p · 1:30';inp.focus()}
+}
+function addHours(url,raw){
+  const delta=round2(parseHours(raw));
+  if(!isFinite(delta)||delta<=0){markInput('data-add-in',url,true);return}
+  S.hours[url]=round2(getH(url)+delta);
+  persist();render();refocusAttr('data-add-in',url);
+}
+function setHours(url,raw){
+  const v=round2(parseHours(raw));
+  if(!isFinite(v)||v<0){markInput('data-set-in',url,true);return}
+  if(v===0)delete S.hours[url];else S.hours[url]=v;
+  editUrl=null;persist();render();refocusAttr('data-edit',url);
+}
+
+$('list').addEventListener('change',e=>{
+  const t=e.target;if(!t||t.type!=='checkbox')return;
+  const id=t.id;
+  if(t.dataset.k){if(t.checked)S.done[t.dataset.k]=today();else delete S.done[t.dataset.k]}
+  else if(t.dataset.c){if(t.checked)S.cp[t.dataset.c]=true;else delete S.cp[t.dataset.c]}
+  else return;
+  persist();render();refocus(id);
+});
+$('list').addEventListener('click',e=>{
+  const btn=e.target.closest?e.target.closest('button'):null;
+  if(!btn)return;
+  if(btn.dataset.add){
+    const url=btn.dataset.add;
+    const inp=Array.from($('list').querySelectorAll('[data-add-in]')).find(x=>x.dataset.addIn===url);
+    if(inp)addHours(url,inp.value);
+  }else if(btn.dataset.edit){
+    editUrl=btn.dataset.edit;render();
+    const inp=Array.from($('list').querySelectorAll('[data-set-in]')).find(x=>x.dataset.setIn===editUrl);
+    if(inp){inp.focus({preventScroll:true});inp.select()}
+  }else if(btn.dataset.save){
+    const url=btn.dataset.save;
+    const inp=Array.from($('list').querySelectorAll('[data-set-in]')).find(x=>x.dataset.setIn===url);
+    if(inp)setHours(url,inp.value);
+  }else if(btn.dataset.cancel){
+    const url=btn.dataset.cancel;editUrl=null;render();refocusAttr('data-edit',url);
+  }
+});
+$('list').addEventListener('keydown',e=>{
+  const t=e.target;if(!t||t.tagName!=='INPUT')return;
+  if(e.key==='Enter'&&t.dataset.addIn){e.preventDefault();addHours(t.dataset.addIn,t.value)}
+  else if(e.key==='Enter'&&t.dataset.setIn){e.preventDefault();setHours(t.dataset.setIn,t.value)}
+  else if(e.key==='Escape'&&t.dataset.setIn){e.preventDefault();const url=t.dataset.setIn;editUrl=null;render();refocusAttr('data-edit',url)}
+});
+$('list').addEventListener('toggle',e=>{const d=e.target;if(!d||d.tagName!=='DETAILS')return;const si=+d.dataset.si;if(d.open)openSet.add(si);else openSet.delete(si)},true);
+$('ovBody').addEventListener('click',e=>{
+  const a=e.target.closest?e.target.closest('a[data-go-sec]'):null;if(!a)return;e.preventDefault();
+  const si=+a.getAttribute('data-go-sec');if(!isNaN(si))openSet.add(si);
+  renderList();
+  const el=document.getElementById('sec-'+SEC[si].idx);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+});
+$('doneNext').addEventListener('click',()=>{const x=nextLesson();if(!x)return;S.done[x.l.url]=today();persist();render()});
+svg.addEventListener('click',e=>{
+  const a=e.target.closest?e.target.closest('a'):null;if(!a)return;e.preventDefault();
+  const si=+a.getAttribute('data-si');if(!isNaN(si))openSet.add(si);
+  renderList();
+  const el=document.getElementById(a.getAttribute('data-go'));if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+});
+
+const io=$('io'),ioMsg=$('ioMsg');
+$('btnExport').addEventListener('click',()=>{
+  io.value=JSON.stringify(S);io.focus();io.select();
+  ioMsg.textContent='Đã đưa tiến độ vào ô bên trên. Hãy sao chép (Ctrl+C) rồi dán sang trình duyệt khác.';
+});
+$('btnImport').addEventListener('click',()=>{
+  const txt=io.value.trim();
+  if(!txt){ioMsg.textContent='Ô đang trống. Hãy dán nội dung đã xuất vào ô rồi bấm "Nhập tiến độ" lần nữa.';return}
+  let r;try{r=norm(JSON.parse(txt))}catch(e){r=null}
+  if(!r){ioMsg.textContent='Nội dung không đúng định dạng tiến độ. Hãy dán lại đúng nội dung đã xuất.';return}
+  S=r;persist();render();
+  const totH=round2(LESSONS.reduce((a,x)=>a+getH(x.l.url),0));
+  ioMsg.textContent='Đã nhập: '+Object.keys(S.done).length+' bài, '+Object.keys(S.cp).length+' câu tự kiểm tra và '+fmtH(totH)+' giờ học.';
+});
+
+render();
+}
+</script>
+</body>
+</html>
